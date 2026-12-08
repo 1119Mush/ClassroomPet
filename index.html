@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pudding Pet Studio ｜ 布丁寵物園</title>
+  <!-- Load Tailwind CSS for responsive layout & utility spacing -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Rounded Google Fonts for Baloo 2, Nunito, and Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Noto+Sans+TC:wght@500;700;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FFF8F0',
+            card: '#FFFFFF',
+            sky: '#EAF4FF',
+            grass: '#CDEFD8',
+            taro: '#4A3F55',
+            coral: '#FF8A65',
+          },
+          fontFamily: {
+            display: ['"Baloo 2"', '"Noto Sans TC"', 'sans-serif'],
+            body: ['"Nunito"', '"Noto Sans TC"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS & PAPER STICKER AESTHETIC
+       ===================================================================== */
+    :root {
+      --bg-cream: #FFF8F0;
+      --bg-card: #FFFFFF;
+      --sky-day: #EAF4FF;
+      --sky-night: #232946;
+      --grass-day: #CDEFD8;
+      --grass-night: #2B4C45;
+      --ink-taro: #4A3F55;
+      --ink-muted: #7C6F8A;
+      --accent-coral: #FF8A65;
+      --accent-coral-dark: #E76F4B;
+      --shadow-sticker: 0 3px 0 rgba(74, 63, 85, 0.08), 0 10px 28px rgba(74, 63, 85, 0.10);
+      --shadow-sticker-hover: 0 5px 0 rgba(74, 63, 85, 0.09), 0 16px 34px rgba(74, 63, 85, 0.14);
+      --ease-elastic: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-cream);
+      color: var(--ink-taro);
+      font-family: 'Nunito', 'Noto Sans TC', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, .font-rounded {
+      font-family: 'Baloo 2', 'Noto Sans TC', sans-serif;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle paper grain overlay using SVG feTurbulence */
+    .paper-grain {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Sticker card & pill button styles */
+    .sticker-card {
+      background: var(--bg-card);
+      border-radius: 24px;
+      box-shadow: var(--shadow-sticker);
+      transition: transform 0.28s var(--ease-elastic), box-shadow 0.28s var(--ease-smooth);
+    }
+
+    .sticker-card-interactive:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-sticker-hover);
+    }
+
+    .pill-btn {
+      border-radius: 999px;
+      font-family: 'Baloo 2', 'Noto Sans TC', sans-serif;
+      font-weight: 700;
+      transition: transform 0.18s var(--ease-elastic), box-shadow 0.18s ease, background-color 0.2s ease;
+      cursor: pointer;
+    }
+
+    .pill-btn:active {
+      transform: translateY(2px) scale(0.97);
+    }
+
+    .btn-coral {
+      background: var(--accent-coral);
+      color: #FFFFFF;
+      box-shadow: 0 3px 0 var(--accent-coral-dark), 0 8px 18px rgba(255, 138, 101, 0.35);
+    }
+
+    .btn-coral:hover {
+      background: #FF9675;
+      transform: translateY(-2px);
+    }
+
+    .btn-coral:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--accent-coral-dark), 0 4px 10px rgba(255, 138, 101, 0.28);
+    }
+
+    .btn-soft {
+      background: #FFF3E8;
+      color: var(--ink-taro);
+      box-shadow: 0 3px 0 rgba(74, 63, 85, 0.08);
+    }
+
+    .btn-soft:hover {
+      background: #FFE7D2;
+      transform: translateY(-2px);
+    }
+
+    /* Accessible keyboard focus ring */
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px dashed var(--accent-coral);
+      outline-offset: 3px;
+    }
+
+    /* =====================================================================
+       2. MEADOW PARALLAX SCENE & DAY/NIGHT ATMOSPHERE
+       ===================================================================== */
+    .meadow-stage {
+      position: relative;
+      border-radius: 28px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #EAF4FF 0%, #F7FBFF 58%, #CDEFD8 58%, #B4E5C5 100%);
+      box-shadow: var(--shadow-sticker);
+      transition: background 0.6s var(--ease-smooth);
+      min-height: 330px;
+    }
+
+    body.is-night .meadow-stage {
+      background: linear-gradient(180deg, #1E2542 0%, #333D6B 58%, #2B4C45 58%, #203B35 100%);
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 999px;
+      pointer-events: none;
+      transition: background 0.6s ease, opacity 0.6s ease;
+    }
+
+    body.is-night .cloud {
+      background: rgba(200, 215, 255, 0.16);
+    }
+
+    .cloud::before,
+    .cloud::after {
+      content: '';
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    .cloud::before {
+      width: 55%;
+      height: 130%;
+      top: -55%;
+      left: 16%;
+    }
+
+    .cloud::after {
+      width: 45%;
+      height: 110%;
+      top: -40%;
+      right: 16%;
+    }
+
+    @keyframes driftSlow {
+      0% { transform: translateX(-12%); }
+      50% { transform: translateX(14%); }
+      100% { transform: translateX(-12%); }
+    }
+
+    .cloud-1 {
+      width: 96px;
+      height: 30px;
+      top: 14%;
+      left: 8%;
+      animation: driftSlow 26s ease-in-out infinite;
+    }
+
+    .cloud-2 {
+      width: 74px;
+      height: 24px;
+      top: 24%;
+      right: 12%;
+      animation: driftSlow 34s ease-in-out infinite reverse;
+    }
+
+    .stars-layer {
+      position: absolute;
+      inset: 0 0 42% 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+      background-image:
+        radial-gradient(2px 2px at 18% 22%, #FFF5B8, transparent),
+        radial-gradient(2.5px 2.5px at 42% 15%, #FFFFFF, transparent),
+        radial-gradient(2px 2px at 68% 28%, #FFE39F, transparent),
+        radial-gradient(2px 2px at 84% 18%, #FFFFFF, transparent),
+        radial-gradient(1.5px 1.5px at 31% 38%, #E6F0FF, transparent);
+    }
+
+    body.is-night .stars-layer {
+      opacity: 1;
+    }
+
+    .hills-svg {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 36%;
+      width: 100%;
+      height: 76px;
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       3. PET CHARACTER ANIMATIONS & FLAVOR REACTIONS
+       ===================================================================== */
+    .pet-svg {
+      overflow: visible;
+      user-select: none;
+      transform-origin: center bottom;
+    }
+
+    /* Idle breathing & gentle ear sway */
+    .pet--idle .pet__body-group {
+      animation: petBreathe 2.6s var(--ease-smooth) infinite;
+      transform-origin: 100px 168px;
+    }
+
+    .pet--idle .pet__ears {
+      animation: earSway 2.6s var(--ease-smooth) infinite;
+      transform-origin: 100px 68px;
+    }
+
+    @keyframes petBreathe {
+      0%, 100% { transform: scale(1, 1); }
+      50% { transform: scale(1.03, 0.975); }
+    }
+
+    @keyframes earSway {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(2deg); }
+      75% { transform: rotate(-2deg); }
+    }
+
+    /* Happy bounce */
+    .pet--happy {
+      animation: petHop 0.65s var(--ease-elastic) 2;
+    }
+
+    @keyframes petHop {
+      0% { transform: translateY(0) scale(1, 1); }
+      30% { transform: translateY(-22px) scale(0.96, 1.05); }
+      60% { transform: translateY(2px) scale(1.05, 0.94); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+
+    /* Eating chomp */
+    .pet--eating .pet__mouth {
+      animation: mouthChomp 0.24s ease-in-out infinite;
+      transform-origin: 100px 136px;
+    }
+
+    .pet--eating .pet__cheeks {
+      animation: cheekPuff 0.48s ease-in-out infinite;
+      transform-origin: 100px 132px;
+    }
+
+    @keyframes mouthChomp {
+      0%, 100% { transform: scaleY(0.75); }
+      50% { transform: scaleY(1.35); }
+    }
+
+    @keyframes cheekPuff {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
+    /* Hungry wobble */
+    .pet--hungry {
+      animation: hungryWobble 1.8s ease-in-out infinite;
+    }
+
+    @keyframes hungryWobble {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-2.5deg); }
+      75% { transform: rotate(2.5deg); }
+    }
+
+    /* Sleepy gentle float */
+    .pet--sleep .pet__body-group {
+      animation: sleepFloat 3.4s ease-in-out infinite;
+      transform-origin: 100px 168px;
+    }
+
+    @keyframes sleepFloat {
+      0%, 100% { transform: scale(1, 1) translateY(0); }
+      50% { transform: scale(1.015, 0.99) translateY(2px); }
+    }
+
+    /* Flavor specific reactions */
+    .reaction--sweet {
+      animation: sweetSpin 0.85s var(--ease-elastic);
+    }
+    @keyframes sweetSpin {
+      0% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.1) rotate(12deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .reaction--salty {
+      animation: saltyNod 0.75s var(--ease-elastic);
+    }
+    @keyframes saltyNod {
+      0%, 100% { transform: translateY(0); }
+      25% { transform: translateY(8px) scale(1.04, 0.94); }
+      50% { transform: translateY(-6px); }
+      75% { transform: translateY(6px) scale(1.03, 0.96); }
+    }
+
+    .reaction--sour {
+      animation: sourShudder 0.65s ease-in-out;
+    }
+    @keyframes sourShudder {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-8px) rotate(-3deg); }
+      40% { transform: translateX(8px) rotate(3deg); }
+      60% { transform: translateX(-6px) rotate(-2deg); }
+      80% { transform: translateX(6px) rotate(2deg); }
+    }
+
+    .reaction--spicy {
+      animation: spicyBlast 0.75s var(--ease-elastic);
+    }
+    @keyframes spicyBlast {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.14, 0.92); }
+      70% { transform: scale(0.96, 1.06); }
+      100% { transform: scale(1); }
+    }
+
+    .reaction--bitter {
+      animation: bitterWrinkle 0.7s ease-in-out;
+    }
+    @keyframes bitterWrinkle {
+      0%, 100% { transform: scale(1); }
+      45% { transform: scale(0.93, 1.04); }
+    }
+
+    /* Floating particles (hearts, stars, Zzz) */
+    @keyframes floatUpFade {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 0) scale(0.6);
+      }
+      25% {
+        opacity: 1;
+        transform: translate(-50%, -18px) scale(1.1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -56px) scale(0.85);
+      }
+    }
+
+    .floating-particle {
+      position: absolute;
+      pointer-events: none;
+      font-weight: 800;
+      animation: floatUpFade 1.15s var(--ease-smooth) forwards;
+      z-index: 30;
+    }
+
+    /* Pudding loading dots */
+    @keyframes puddingBounce {
+      0%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-8px); }
+    }
+    .pudding-dot {
+      animation: puddingBounce 1.1s infinite;
+    }
+    .pudding-dot:nth-child(2) { animation-delay: 0.15s; }
+    .pudding-dot:nth-child(3) { animation-delay: 0.3s; }
+
+    /* Reduced motion override */
+    body.reduced-motion *,
+    body.reduced-motion *::before,
+    body.reduced-motion *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.08s !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.08s !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#FFD9E3] selection:text-[#4A3F55]">
+  <!-- Subtle Paper Grain Layer -->
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#FFF8F0]/90 border-b border-[#4A3F55]/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <button type="button" onclick="switchView('meadow')" class="flex items-center gap-2.5 text-left group cursor-pointer bg-transparent border-0 p-0">
+        <span class="w-11 h-11 rounded-2xl bg-[#FFEFC9] flex items-center justify-center shadow-[0_3px_0_rgba(74,63,85,0.08)] group-hover:scale-105 transition-transform" aria-hidden="true">
+          <svg viewBox="0 0 40 40" class="w-8 h-8">
+            <path d="M8 25 C8 14, 32 14, 32 25 L34 31 C34 33, 6 33, 6 31 Z" fill="#FFE3A8"/>
+            <ellipse cx="20" cy="16" rx="11" ry="4" fill="#FFF7E2"/>
+            <circle cx="20" cy="13" r="4" fill="#FF8A65"/>
+            <circle cx="15" cy="24" r="1.8" fill="#4A3F55"/>
+            <circle cx="25" cy="24" r="1.8" fill="#4A3F55"/>
+            <path d="M18 27 Q20 29 22 27" stroke="#4A3F55" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <div>
+          <div class="font-rounded font-extrabold text-lg sm:text-xl leading-tight text-[#4A3F55]">
+            Pudding Pet Studio
+          </div>
+          <div class="text-xs font-bold text-[#7C6F8A]">
+            布丁寵物園 · 班級養寵模擬器
+          </div>
+        </div>
+      </button>
+
+      <!-- Primary Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 flex-wrap" aria-label="主要導覽">
+        <button id="nav-meadow" type="button" onclick="switchView('meadow')" class="pill-btn px-4 py-2 text-sm btn-coral">
+          🌿 寵物草原
+        </button>
+        <button id="nav-pet" type="button" onclick="switchView('pet')" class="pill-btn px-4 py-2 text-sm btn-soft">
+          🍮 親密互動
+        </button>
+        <button id="nav-create" type="button" onclick="switchView('create')" class="pill-btn px-4 py-2 text-sm btn-soft">
+          ✨ 建立寵物
+        </button>
+      </nav>
+
+      <!-- Utility Controls: Atmosphere, Sound, Reduced Motion, Admin -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btn-night" type="button" onclick="toggleNightMode()" title="切換晝夜場景" aria-label="切換晝夜場景" class="pill-btn px-3 py-2 text-xs sm:text-sm btn-soft">
+          ☀️ 日間
+        </button>
+        <button id="btn-sound" type="button" onclick="toggleSound()" title="切換音效" aria-label="切換音效" class="pill-btn px-3 py-2 text-xs sm:text-sm btn-soft">
+          🔊 音效
+        </button>
+        <button id="btn-motion" type="button" onclick="toggleReducedMotion()" title="減少動畫" aria-label="減少動畫" class="pill-btn px-3 py-2 text-xs sm:text-sm btn-soft">
+          🐢 動畫:開
+        </button>
+        <button id="btn-admin" type="button" onclick="openAdminModal()" class="pill-btn px-3.5 py-2 text-xs sm:text-sm btn-soft">
+          ⚙️ 後台/資料
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
+
+    <!-- ===================================================================
+         VIEW 1: PET MEADOW & LEADERBOARD (寵物草原 + 排行榜)
+         =================================================================== -->
+    <section id="view-meadow" class="space-y-6">
+      <!-- Meadow Scene -->
+      <div class="meadow-stage p-5 sm:p-7 flex flex-col justify-between" id="meadow-scene">
+        <div class="stars-layer" aria-hidden="true"></div>
+        <div class="cloud cloud-1" aria-hidden="true"></div>
+        <div class="cloud cloud-2" aria-hidden="true"></div>
+
+        <!-- Top Bar Inside Meadow -->
+        <div class="relative z-10 flex flex-wrap items-start justify-between gap-3">
+          <div class="sticker-card px-4 py-2.5 bg-white/90 backdrop-blur-sm">
+            <div class="flex items-center gap-2">
+              <span class="font-rounded font-extrabold text-base sm:text-lg" id="meadow-title">班級布丁草原</span>
+              <span id="atmosphere-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[#FFEFC9] text-[#4A3F55]">
+                晴朗微風
+              </span>
+            </div>
+            <p class="text-xs text-[#7C6F8A] mt-0.5" id="meadow-subtitle">
+              點選草原上的寵物去餵食或互動，名次越高站在越前面！
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="switchView('create')" class="pill-btn px-4 py-2 text-sm btn-coral">
+              + 加入我的布丁
+            </button>
+          </div>
+        </div>
+
+        <!-- Distant Hills SVG -->
+        <svg class="hills-svg" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 70 Q240 15 520 65 T1200 50 L1200 100 L0 100 Z" fill="#B6E4C8" opacity="0.65" />
+          <path d="M0 82 Q360 35 740 75 T1200 62 L1200 100 L0 100 Z" fill="#9ED9B5" opacity="0.55" />
+        </svg>
+
+        <!-- Pets Standing on Meadow -->
+        <div id="meadow-pets-row" class="relative z-10 mt-10 pt-4 flex flex-wrap items-end justify-center gap-4 sm:gap-7 min-h-[170px]">
+          <!-- Rendered dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Leaderboard & Filter Controls -->
+      <div class="sticker-card p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="font-rounded font-extrabold text-xl sm:text-2xl flex items-center gap-2">
+              <span>🏆 班級人氣排行榜</span>
+              <span id="last-sync-label" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#FFF8F0] text-[#7C6F8A]">
+                已同步
+              </span>
+            </h2>
+            <p class="text-xs sm:text-sm text-[#7C6F8A] mt-0.5">
+              餵食自己最愛的口味（❤️）可獲得額外好感與分數加成！
+            </p>
+          </div>
+
+          <!-- Period Filter Tabs -->
+          <div class="inline-flex p-1 rounded-full bg-[#FFF8F0] border border-[#4A3F55]/10" role="tablist" aria-label="排行榜區間">
+            <button id="tab-all" type="button" role="tab" aria-selected="true" onclick="setLeaderboardPeriod('all')" class="pill-btn px-4 py-1.5 text-sm btn-coral">
+              總榜
+            </button>
+            <button id="tab-today" type="button" role="tab" aria-selected="false" onclick="setLeaderboardPeriod('today')" class="pill-btn px-4 py-1.5 text-sm text-[#7C6F8A] hover:text-[#4A3F55]">
+              今日榜
+            </button>
+            <button id="tab-week" type="button" role="tab" aria-selected="false" onclick="setLeaderboardPeriod('week')" class="pill-btn px-4 py-1.5 text-sm text-[#7C6F8A] hover:text-[#4A3F55]">
+              本週榜
+            </button>
+          </div>
+        </div>
+
+        <!-- Pet Leaderboard Cards Grid -->
+        <div id="leaderboard-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Rendered dynamically via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 2: SINGLE PET INTERACTION & FEEDING (單寵親密互動與餵食)
+         =================================================================== -->
+    <section id="view-pet" class="hidden space-y-6">
+      <!-- Pet Switcher Bar -->
+      <div class="sticker-card p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-sm font-extrabold text-[#7C6F8A]">選擇寵物：</span>
+          <div id="pet-selector-pills" class="flex items-center gap-2 flex-wrap"></div>
+        </div>
+        <button type="button" onclick="switchView('meadow')" class="pill-btn px-3.5 py-1.5 text-xs sm:text-sm btn-soft">
+          ← 回到草原
+        </button>
+      </div>
+
+      <div id="single-pet-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Column: Interactive Pet Stage & Stats (7 cols) -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="sticker-card p-5 sm:p-6 relative overflow-hidden">
+            <!-- Pet Header Info -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <h2 id="detail-pet-name" class="font-rounded font-extrabold text-2xl sm:text-3xl">布丁</h2>
+                  <span id="detail-pet-level" class="px-3 py-1 rounded-full text-xs font-extrabold bg-[#FFEFC9] text-[#4A3F55]">
+                    Lv.1
+                  </span>
+                  <span id="detail-pet-streak" class="px-3 py-1 rounded-full text-xs font-extrabold bg-[#FFD9E3] text-[#4A3F55]">
+                    🔥 連續 0 天
+                  </span>
+                </div>
+                <p id="detail-pet-fav" class="text-xs sm:text-sm font-bold text-[#7C6F8A] mt-1">
+                  最愛口味：甜 · 餵食者：尚未有人餵食
+                </p>
+              </div>
+
+              <div class="text-right">
+                <div class="text-xs font-bold text-[#7C6F8A]">累計餵食</div>
+                <div id="detail-pet-total" class="font-rounded font-extrabold text-2xl sm:text-3xl text-[#FF8A65] tabular-nums">
+                  0 次
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Grass Patch Arena -->
+            <div id="pet-arena" ondragover="handleArenaDragOver(event)" ondrop="handleArenaDrop(event)" class="relative rounded-3xl bg-gradient-to-b from-[#EAF4FF] via-[#F7FBFF] to-[#CDEFD8] p-6 min-h-[290px] flex flex-col items-center justify-center border-2 border-dashed border-transparent transition-colors">
+              <div id="arena-speech" class="mb-2 px-4 py-1.5 rounded-2xl bg-white shadow-[0_3px_0_rgba(74,63,85,0.08)] text-xs sm:text-sm font-bold text-[#4A3F55] max-w-xs text-center">
+                戳戳我或拖曳食物過來餵我吧！
+              </div>
+
+              <!-- Pet SVG Container (Click/Tap to Pet!) -->
+              <div id="detail-pet-avatar" onclick="petThePet(event)" title="點一下摸摸寵物！" class="relative cursor-pointer select-none transition-transform">
+                <!-- Rendered via JS -->
+              </div>
+
+              <!-- Today's 3 Meals Check Dots -->
+              <div class="mt-4 flex items-center gap-4 bg-white/85 backdrop-blur-sm px-4 py-2 rounded-full shadow-[0_3px_0_rgba(74,63,85,0.06)]">
+                <span class="text-xs font-extrabold text-[#7C6F8A]">今日三餐打卡：</span>
+                <div class="flex items-center gap-3 text-xs font-extrabold" id="meal-dots-container">
+                  <!-- Breakfast / Lunch / Dinner dots -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Meters: Hunger, Affection, XP -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-5">
+              <div class="p-3.5 rounded-2xl bg-[#FFF8F0]">
+                <div class="flex justify-between text-xs font-extrabold mb-1.5">
+                  <span>🍽️ 飽足度</span>
+                  <span id="stat-fullness-val" class="tabular-nums">60%</span>
+                </div>
+                <div class="h-3 rounded-full bg-white overflow-hidden">
+                  <div id="stat-fullness-bar" class="h-full rounded-full bg-[#8FDCBE] transition-all duration-500" style="width: 60%"></div>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-[#FFF8F0]">
+                <div class="flex justify-between text-xs font-extrabold mb-1.5">
+                  <span>💖 好感度</span>
+                  <span id="stat-affection-val" class="tabular-nums">10/100</span>
+                </div>
+                <div class="h-3 rounded-full bg-white overflow-hidden">
+                  <div id="stat-affection-bar" class="h-full rounded-full bg-[#FF9DB8] transition-all duration-500" style="width: 10%"></div>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-[#FFF8F0]">
+                <div class="flex justify-between text-xs font-extrabold mb-1.5">
+                  <span>⭐ 狀態</span>
+                  <span id="stat-mood-label">待機中</span>
+                </div>
+                <div class="text-xs font-bold text-[#7C6F8A] truncate" id="stat-last-fed">
+                  尚未餵食
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Feeding History Log -->
+          <div class="sticker-card p-5 sm:p-6">
+            <h3 class="font-rounded font-extrabold text-lg mb-3">📜 餵食紀錄</h3>
+            <div id="feeding-history-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+              <!-- Rendered dynamically via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Flavor & Food Selector + Feeding Form (5 cols) -->
+        <div class="lg:col-span-5">
+          <form id="feeding-form" onsubmit="submitFeeding(event)" class="sticker-card p-5 sm:p-6 space-y-5 sticky top-20">
+            <div>
+              <h3 class="font-rounded font-extrabold text-xl">🍱 選擇口味與食物</h3>
+              <p class="text-xs text-[#7C6F8A] mt-0.5">
+                可直接在下方點選餵食，或把食物圖示拖曳到左側寵物身上！
+              </p>
+            </div>
+
+            <!-- 5 Flavor Color Swatches -->
+            <div>
+              <label class="block text-xs font-extrabold text-[#7C6F8A] mb-2">1. 挑選口味</label>
+              <div id="flavor-selector" class="grid grid-cols-5 gap-2">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+
+            <!-- SVG Food Choices for Selected Flavor -->
+            <div>
+              <label class="block text-xs font-extrabold text-[#7C6F8A] mb-2">2. 挑選食物（可拖曳或點選）</label>
+              <div id="food-items-grid" class="grid grid-cols-3 gap-2.5">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+
+            <!-- Feeder Nickname & Note -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="feeder-name" class="block text-xs font-extrabold text-[#7C6F8A] mb-1">你的暱稱</label>
+                <input id="feeder-name" type="text" maxlength="16" placeholder="例如：阿包" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF8F0] border border-[#4A3F55]/15 text-sm font-bold text-[#4A3F55]" />
+              </div>
+              <div>
+                <label for="feeding-note" class="block text-xs font-extrabold text-[#7C6F8A] mb-1">想說的話（選填）</label>
+                <input id="feeding-note" type="text" maxlength="36" placeholder="今天也要元氣滿滿！" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF8F0] border border-[#4A3F55]/15 text-sm font-bold text-[#4A3F55]" />
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" id="btn-submit-feed" class="pill-btn btn-coral w-full py-3.5 text-base flex items-center justify-center gap-2">
+              <span>🍮 送出餵食</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 3: CREATE PET BUILDER (建立寵物 · 零件組裝器)
+         =================================================================== -->
+    <section id="view-create" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Live Preview Card (5 cols) -->
+        <div class="lg:col-span-5">
+          <div class="sticker-card p-6 flex flex-col items-center text-center sticky top-20">
+            <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#EAF4FF] text-[#4A3F55] mb-3">
+              即時外觀預覽
+            </span>
+            <div id="builder-preview-box" class="w-52 h-52 rounded-3xl bg-gradient-to-b from-[#EAF4FF] to-[#CDEFD8] flex items-center justify-center mb-4">
+              <!-- Live SVG rendered here -->
+            </div>
+            <h3 id="builder-preview-name" class="font-rounded font-extrabold text-2xl">新布丁</h3>
+            <p id="builder-preview-meta" class="text-xs font-bold text-[#7C6F8A] mt-1">
+              草莓色票 · 最愛甜食
+            </p>
+
+            <button type="button" onclick="randomizeBuilder()" class="pill-btn btn-soft mt-4 px-5 py-2.5 text-sm">
+              🎲 隨機骰一次
+            </button>
+          </div>
+        </div>
+
+        <!-- Assembler Form (7 cols) -->
+        <form id="create-pet-form" onsubmit="handleCreatePet(event)" class="lg:col-span-7 sticker-card p-6 space-y-5">
+          <div>
+            <h2 class="font-rounded font-extrabold text-2xl">✨ 組裝你的布丁寵物</h2>
+            <p class="text-xs sm:text-sm text-[#7C6F8A] mt-0.5">
+              使用圓潤貼紙零件組裝出獨一無二的同學布丁，建議填寫班級暱稱或花名。
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="new-pet-name" class="block text-xs font-extrabold text-[#7C6F8A] mb-1.5">寵物／同學暱稱 *</label>
+              <input id="new-pet-name" type="text" required maxlength="14" placeholder="例如：小布丁、阿花" class="w-full px-4 py-2.5 rounded-2xl bg-[#FFF8F0] border border-[#4A3F55]/15 text-sm font-bold" />
+            </div>
+            <div>
+              <label for="new-pet-fav" class="block text-xs font-extrabold text-[#7C6F8A] mb-1.5">最愛口味（餵對有加成）</label>
+              <select id="new-pet-fav" onchange="updateBuilderPreview()" class="w-full px-4 py-2.5 rounded-2xl bg-[#FFF8F0] border border-[#4A3F55]/15 text-sm font-bold">
+                <option value="sweet">🍓 甜（草莓蛋糕／鬆餅）</option>
+                <option value="salty">🧂 鹹（御飯糰／起司條）</option>
+                <option value="sour">🍋 酸（檸檬塔／梅子）</option>
+                <option value="spicy">🌶️ 辣（辣味薯條／咖哩）</option>
+                <option value="bitter">🍵 苦（黑巧克力／抹茶糰子）</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Palette Selector -->
+          <div>
+            <label class="block text-xs font-extrabold text-[#7C6F8A] mb-2">粉彩色票</label>
+            <div id="builder-palettes" class="flex flex-wrap gap-2.5"></div>
+          </div>
+
+          <!-- Modular SVG Parts Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="part-body" class="block text-xs font-extrabold text-[#7C6F8A] mb-1.5">身體造型（4款）</label>
+              <select id="part-body" onchange="updateBuilderPreview()" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF8F0] border border-[#4A3F55]/15 text-sm font-bold">
+                <option value="round">圓滾滾布丁</option>
+                <option value="egg">蛋形小可愛</option>
+                <option value="drop">水滴形</option>
+                <option value="bun">饅頭形</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="part-ears" class="block text-xs font-extrabold text-[#7C6F8A] mb-1.5">耳朵造型（6款）</label>
+              <select id="part-ears" onchange="updateBuilderPreview()" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF8F0] border border-[#4A3F55]/15 text-sm font-bold">
+                <option value="bunny">長兔耳</option>
+                <option value="cat">尖貓耳</option>
+                <option value="bear">圓熊耳</option>
+                <option value="floppy">垂垂耳</option>
+                <option value="horns">小惡魔角</option>
+                <option value="none">無耳光頭</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="part-eyes" class="block text-xs font-extrabold text-[#7C6F8A] mb-1.5">眼睛表情（6款）</label>
+              <select id="part-eyes" onchange="updateBuilderPreview()" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF8F0] border border-[#4A3F55]/15 text-sm font-bold">
+                <option value="dot">黑豆豆眼</option>
+                <option value="round">水汪大圓眼</option>
+                <option value="star">閃亮星星眼</option>
+                <option value="happy">笑眼 ^^</option>
+                <option value="wink">俏皮眨眼</option>
+                <option value="sleep">慵懶睡眼</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="part-mouth" class="block text-xs font-extrabold text-[#7C6F8A] mb-1.5">嘴巴造型（5款）</label>
+              <select id="part-mouth" onchange="updateBuilderPreview()" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF8F0] border border-[#4A3F55]/15 text-sm font-bold">
+                <option value="omega">ω 貓咪嘴</option>
+                <option value="cat">小三角嘴</option>
+                <option value="o">o 小圓嘴</option>
+                <option value="smile">甜美微笑</option>
+                <option value="open">開心張嘴</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="part-pattern" class="block text-xs font-extrabold text-[#7C6F8A] mb-1.5">身上花紋（4款）</label>
+              <select id="part-pattern" onchange="updateBuilderPreview()" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF8F0] border border-[#4A3F55]/15 text-sm font-bold">
+                <option value="blush">雙頰腮紅</option>
+                <option value="none">素面純淨</option>
+                <option value="spots">可愛斑點</option>
+                <option value="brow">額頭條紋</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="part-accessory" class="block text-xs font-extrabold text-[#7C6F8A] mb-1.5">裝飾配件（6款）</label>
+              <select id="part-accessory" onchange="updateBuilderPreview()" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF8F0] border border-[#4A3F55]/15 text-sm font-bold">
+                <option value="bow">緞帶蝴蝶結</option>
+                <option value="scarf">暖呼呼圍巾</option>
+                <option value="cap">小黃帽</option>
+                <option value="glasses">圓框眼鏡</option>
+                <option value="flower">頭頂小花</option>
+                <option value="crown">布丁小皇冠</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-2 flex justify-end gap-3">
+            <button type="button" onclick="switchView('meadow')" class="pill-btn btn-soft px-5 py-3 text-sm">
+              取消
+            </button>
+            <button type="submit" class="pill-btn btn-coral px-7 py-3 text-sm sm:text-base">
+              🍮 放進布丁草原！
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       ADMIN & DATA TRANSPARENCY MODAL (管理後台與資料透明面板)
+       ===================================================================== -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#4A3F55]/40 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+    <div class="sticker-card w-full max-w-2xl max-h-[88vh] overflow-y-auto p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-[#4A3F55]/10 pb-3">
+        <div>
+          <h2 id="admin-modal-title" class="font-rounded font-extrabold text-xl">⚙️ 管理後台與資料透明</h2>
+          <p class="text-xs text-[#7C6F8A]">資料儲存在本機瀏覽器（可匯出 CSV 或設定 GitHub/Worker 同步）</p>
+        </div>
+        <button type="button" onclick="closeAdminModal()" class="pill-btn btn-soft px-3.5 py-1.5 text-sm">
+          ✕ 關閉
+        </button>
+      </div>
+
+      <!-- Quick Admin Actions -->
+      <div class="flex flex-wrap gap-2.5">
+        <button type="button" onclick="resetDailyProgress()" class="pill-btn btn-soft px-4 py-2 text-xs sm:text-sm">
+          🔄 重置今日餵食狀態
+        </button>
+        <button type="button" onclick="restoreSampleClassmates()" class="pill-btn btn-soft px-4 py-2 text-xs sm:text-sm">
+          🌱 還原班級範例資料
+        </button>
+        <button type="button" onclick="exportFeedingsCSV()" class="pill-btn btn-soft px-4 py-2 text-xs sm:text-sm">
+          📥 下載餵食紀錄 CSV
+        </button>
+        <button type="button" onclick="copyJsonSnapshot()" class="pill-btn btn-coral px-4 py-2 text-xs sm:text-sm">
+          📋 複製 JSON 狀態
+        </button>
+      </div>
+
+      <!-- GitHub / Cloudflare Worker Backend Config -->
+      <div class="p-4 rounded-2xl bg-[#FFF8F0] space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="font-rounded font-extrabold text-sm">☁️ GitHub / Worker 後端連線設定（選填）</span>
+          <span class="text-xs font-bold text-[#7C6F8A]">目前：本機即時模式</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="cfg-worker-url" type="url" placeholder="Cloudflare Worker 網址 (例: https://...workers.dev)" class="w-full px-3 py-2 rounded-xl bg-white border border-[#4A3F55]/15 text-xs font-bold" />
+          <input id="cfg-repo-path" type="text" placeholder="GitHub 路徑 (例: class-room/pudding-pets)" class="w-full px-3 py-2 rounded-xl bg-white border border-[#4A3F55]/15 text-xs font-bold" />
+        </div>
+        <div class="flex justify-end">
+          <button type="button" onclick="saveBackendConfig()" class="pill-btn btn-soft px-4 py-1.5 text-xs">
+            儲存連線設定
+          </button>
+        </div>
+      </div>
+
+      <!-- Raw JSON Transparency Viewer -->
+      <div>
+        <div class="text-xs font-extrabold text-[#7C6F8A] mb-1.5">資料透明檢視（pets.json 結構預覽）</div>
+        <pre id="admin-json-preview" class="p-3.5 rounded-2xl bg-[#4A3F55] text-[#FFF8F0] text-xs overflow-x-auto max-h-52 leading-relaxed"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Pill -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] pointer-events-none flex flex-col items-center gap-2 px-4"></div>
+
+  <script>
+    /* =====================================================================
+       A. PALETTES, FLAVORS, FOODS & MODULAR SVG PART ENGINE
+       ===================================================================== */
+    const PALETTES = {
+      strawberry: { label: '草莓', body: '#FFD9E3', shade: '#F7B7CB', ear: '#FFC4D6', blush: '#FF9DB8' },
+      honey:      { label: '蜂蜜', body: '#FFEFC9', shade: '#F8DFA0', ear: '#FFE3A8', blush: '#FFC48C' },
+      mint:       { label: '薄荷', body: '#D6F5E7', shade: '#AEE7D2', ear: '#8FDCBE', blush: '#79D4B2' },
+      sky:        { label: '天空', body: '#DCEBFF', shade: '#B6D4F7', ear: '#C5DFFB', blush: '#9CC3F0' },
+      taro:       { label: '芋頭', body: '#E7DEF8', shade: '#CBBBE9', ear: '#D7CCF0', blush: '#BBA6E0' },
+    };
+
+    const FLAVORS = {
+      sweet:  { id: 'sweet',  label: '甜', emoji: '🍓', swatch: '#FF9DB8', reactionText: '甜甜的～轉圈圈！' },
+      salty:  { id: 'salty',  label: '鹹', emoji: '🧂', swatch: '#F8DFA0', reactionText: '好香好鹹～點頭！' },
+      sour:   { id: 'sour',   label: '酸', emoji: '🍋', swatch: '#E7E46D', reactionText: '酸酸酸～ >< ！' },
+      spicy:  { id: 'spicy',  label: '辣', emoji: '🌶️', swatch: '#FF8A65', reactionText: '辣辣辣～噴火啦！' },
+      bitter: { id: 'bitter', label: '苦', emoji: '🍵', swatch: '#8FDCBE', reactionText: '苦苦的～好感 +2！' },
+    };
+
+    const FOODS = {
+      sweet: [
+        { id: 'strawberry_cake', name: '草莓蛋糕', svg: `<circle cx="24" cy="27" r="14" fill="#FFD9E3"/><rect x="10" y="21" width="28" height="6" rx="3" fill="#FFF8F0"/><circle cx="24" cy="14" r="5" fill="#FF8A65"/><path d="M24 9 Q27 5 30 8" stroke="#79D4B2" stroke-width="2.5" fill="none" stroke-linecap="round"/>` },
+        { id: 'honey_pancake',   name: '蜂蜜鬆餅', svg: `<ellipse cx="24" cy="31" rx="15" ry="6" fill="#F8DFA0"/><ellipse cx="24" cy="25" rx="15" ry="6" fill="#FFEFC9"/><circle cx="24" cy="23" r="5" fill="#FF8A65" opacity="0.85"/>` },
+        { id: 'marshmallow',     name: '棉花糖串', svg: `<line x1="24" y1="6" x2="24" y2="43" stroke="#CBBBE9" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="15" r="8" fill="#FFD9E3"/><circle cx="24" cy="28" r="8" fill="#DCEBFF"/>` },
+      ],
+      salty: [
+        { id: 'onigiri',         name: '御飯糰',   svg: `<path d="M24 8 L38 33 Q39 38 33 38 L15 38 Q9 38 10 33 Z" fill="#FFFDF9"/><path d="M18 30 L30 30 L30 38 L18 38 Z" fill="#4A3F55"/>` },
+        { id: 'cheese_stick',    name: '起司條',   svg: `<rect x="10" y="13" width="28" height="22" rx="7" fill="#FFE3A8"/><circle cx="17" cy="21" r="2.5" fill="#F8DFA0"/><circle cx="29" cy="27" r="3" fill="#F8DFA0"/><circle cx="26" cy="18" r="1.8" fill="#F8DFA0"/>` },
+        { id: 'pork_bun',        name: '肉鬆麵包', svg: `<ellipse cx="24" cy="26" rx="16" ry="11" fill="#F8DFA0"/><path d="M14 22 Q24 14 34 22" stroke="#FF8A65" stroke-width="2.5" fill="none" stroke-linecap="round"/>` },
+      ],
+      sour: [
+        { id: 'lemon_tart',      name: '檸檬塔',   svg: `<path d="M10 24 L38 24 L34 36 L14 36 Z" fill="#F8DFA0"/><ellipse cx="24" cy="23" rx="14" ry="5" fill="#FFF475"/>` },
+        { id: 'plum_candy',      name: '酸梅糖',   svg: `<circle cx="24" cy="24" r="11" fill="#FF9DB8"/><path d="M13 24 L7 18 L7 30 Z" fill="#FFD9E3"/><path d="M35 24 L41 18 L41 30 Z" fill="#FFD9E3"/>` },
+        { id: 'yuzu_soda',       name: '柚子氣泡', svg: `<rect x="15" y="12" width="18" height="26" rx="5" fill="#DCEBFF"/><circle cx="20" cy="23" r="2.5" fill="#FFF475"/><circle cx="28" cy="29" r="2" fill="#FFF475"/><path d="M25 12 L30 5" stroke="#FF8A65" stroke-width="2.5" stroke-linecap="round"/>` },
+      ],
+      spicy: [
+        { id: 'chili_fries',     name: '辣味薯條', svg: `<path d="M13 22 L35 22 L32 39 L16 39 Z" fill="#FF8A65"/><rect x="16" y="10" width="4" height="13" rx="2" fill="#FFE3A8"/><rect x="22" y="8" width="4" height="15" rx="2" fill="#FFE3A8"/><rect x="28" y="11" width="4" height="12" rx="2" fill="#FFE3A8"/>` },
+        { id: 'curry_bowl',      name: '香辣咖哩', svg: `<path d="M9 23 L39 23 Q37 37 24 37 Q11 37 9 23 Z" fill="#FFFFFF"/><ellipse cx="24" cy="23" rx="14" ry="5" fill="#F8DFA0"/><circle cx="28" cy="22" r="4" fill="#FF8A65"/>` },
+        { id: 'fire_pepper',     name: '小辣椒',   svg: `<path d="M14 34 Q26 36 35 16 Q37 12 33 11 Q28 24 14 28 Q10 30 14 34 Z" fill="#FF6B57"/><path d="M35 11 Q39 7 41 10" stroke="#79D4B2" stroke-width="2.5" fill="none" stroke-linecap="round"/>` },
+      ],
+      bitter: [
+        { id: 'dark_choco',      name: '黑巧克力', svg: `<rect x="12" y="11" width="24" height="26" rx="5" fill="#6D5468"/><line x1="24" y1="11" x2="24" y2="37" stroke="#4A3F55" stroke-width="2"/><line x1="12" y1="24" x2="36" y2="24" stroke="#4A3F55" stroke-width="2"/>` },
+        { id: 'matcha_dango',    name: '抹茶糰子', svg: `<line x1="12" y1="36" x2="36" y2="12" stroke="#D8B48A" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="31" r="6" fill="#8FDCBE"/><circle cx="24" cy="24" r="6" fill="#D6F5E7"/><circle cx="31" cy="17" r="6" fill="#8FDCBE"/>` },
+        { id: 'matcha_latte',    name: '抹茶拿鐵', svg: `<rect x="14" y="12" width="20" height="26" rx="6" fill="#D6F5E7"/><rect x="14" y="12" width="20" height="9" rx="5" fill="#FFF8F0"/>` },
+      ],
+    };
+
+    function foodSVG(foodObj, size = 48) {
+      return `<svg viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true">${foodObj.svg}</svg>`;
+    }
+
+    const BODIES = {
+      round: c => `<ellipse class="pet__body" cx="100" cy="122" rx="62" ry="56" fill="${c.body}"/>`,
+      egg:   c => `<ellipse class="pet__body" cx="100" cy="120" rx="56" ry="62" fill="${c.body}"/>`,
+      drop:  c => `<path class="pet__body" d="M100 54 C142 96, 162 126, 156 154 C150 174, 50 174, 44 154 C38 126, 58 96, 100 54 Z" fill="${c.body}"/>`,
+      bun:   c => `<rect class="pet__body" x="42" y="74" width="116" height="98" rx="48" fill="${c.body}"/>`,
+    };
+
+    const EARS = {
+      bunny: c => `
+        <ellipse cx="70" cy="44" rx="13" ry="33" fill="${c.ear}" transform="rotate(-8 70 44)"/>
+        <ellipse cx="70" cy="47" rx="6" ry="22" fill="${c.shade}" opacity=".55" transform="rotate(-8 70 47)"/>
+        <ellipse cx="130" cy="44" rx="13" ry="33" fill="${c.ear}" transform="rotate(8 130 44)"/>
+        <ellipse cx="130" cy="47" rx="6" ry="22" fill="${c.shade}" opacity=".55" transform="rotate(8 130 44)"/>
+      `,
+      cat: c => `
+        <path d="M58 76 L64 30 L96 58 Z" fill="${c.ear}"/>
+        <path d="M64 70 L68 40 L87 58 Z" fill="${c.shade}" opacity=".5"/>
+        <path d="M142 76 L136 30 L104 58 Z" fill="${c.ear}"/>
+        <path d="M136 70 L132 40 L113 58 Z" fill="${c.shade}" opacity=".5"/>
+      `,
+      bear: c => `
+        <circle cx="58" cy="64" r="20" fill="${c.ear}"/>
+        <circle cx="58" cy="64" r="11" fill="${c.shade}" opacity=".5"/>
+        <circle cx="142" cy="64" r="20" fill="${c.ear}"/>
+        <circle cx="142" cy="64" r="11" fill="${c.shade}" opacity=".5"/>
+      `,
+      floppy: c => `
+        <ellipse cx="48" cy="110" rx="15" ry="30" fill="${c.ear}" transform="rotate(14 48 110)"/>
+        <ellipse cx="152" cy="110" rx="15" ry="30" fill="${c.ear}" transform="rotate(-14 152 110)"/>
+      `,
+      horns: c => `
+        <path d="M66 72 Q60 44 76 42 Q82 54 80 68 Z" fill="#FF8A65"/>
+        <path d="M134 72 Q140 44 124 42 Q118 54 120 68 Z" fill="#FF8A65"/>
+      `,
+      none: () => '',
+    };
+
+    const EYES = {
+      dot: () => `
+        <circle cx="76" cy="118" r="6.5" fill="#4A3F55"/>
+        <circle cx="124" cy="118" r="6.5" fill="#4A3F55"/>
+        <circle cx="74" cy="115.5" r="2.2" fill="#FFFFFF"/>
+        <circle cx="122" cy="115.5" r="2.2" fill="#FFFFFF"/>
+      `,
+      round: () => `
+        <circle cx="76" cy="118" r="10" fill="#4A3F55"/>
+        <circle cx="124" cy="118" r="10" fill="#4A3F55"/>
+        <circle cx="72.5" cy="114.5" r="3.8" fill="#FFFFFF"/>
+        <circle cx="120.5" cy="114.5" r="3.8" fill="#FFFFFF"/>
+        <circle cx="79" cy="121.5" r="1.8" fill="#FFFFFF" opacity="0.8"/>
+        <circle cx="127" cy="121.5" r="1.8" fill="#FFFFFF" opacity="0.8"/>
+      `,
+      star: () => `
+        <polygon points="76,108 79,115 86,115 80.5,119.5 82.5,126.5 76,122 69.5,126.5 71.5,119.5 66,115 73,115" fill="#4A3F55"/>
+        <polygon points="124,108 127,115 134,115 128.5,119.5 130.5,126.5 124,122 117.5,126.5 119.5,119.5 114,115 121,115" fill="#4A3F55"/>
+      `,
+      happy: () => `
+        <path d="M67 120 Q76 109 85 120" stroke="#4A3F55" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M115 120 Q124 109 133 120" stroke="#4A3F55" stroke-width="4" fill="none" stroke-linecap="round"/>
+      `,
+      wink: () => `
+        <circle cx="76" cy="118" r="7" fill="#4A3F55"/>
+        <circle cx="73.5" cy="115.5" r="2.5" fill="#FFFFFF"/>
+        <path d="M115 119 Q124 111 133 119" stroke="#4A3F55" stroke-width="4" fill="none" stroke-linecap="round"/>
+      `,
+      sleep: () => `
+        <path d="M67 119 Q76 125 85 119" stroke="#4A3F55" stroke-width="3.8" fill="none" stroke-linecap="round"/>
+        <path d="M115 119 Q124 125 133 119" stroke="#4A3F55" stroke-width="3.8" fill="none" stroke-linecap="round"/>
+      `,
+      heart: () => `
+        <path d="M76 126 C64 117 65 107 72 107 C75 107 76 110 76 110 C76 110 77 107 80 107 C87 107 88 117 76 126 Z" fill="#FF6B9A"/>
+        <path d="M124 126 C112 117 113 107 120 107 C123 107 124 110 124 110 C124 110 125 107 128 107 C135 107 136 117 124 126 Z" fill="#FF6B9A"/>
+      `,
+      sour: () => `
+        <path d="M68 111 L82 118 L68 125" stroke="#4A3F55" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M132 111 L118 118 L132 125" stroke="#4A3F55" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      `,
+    };
+
+    const MOUTHS = {
+      omega: () => `
+        <path d="M89 132 Q94.5 139 100 132 Q105.5 139 111 132" stroke="#4A3F55" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+      `,
+      cat: () => `
+        <path d="M93 130 L107 130 L100 138 Z" fill="#FF9DB8"/>
+      `,
+      o: () => `
+        <circle cx="100" cy="134" r="5" fill="#FF9DB8" stroke="#4A3F55" stroke-width="2.6"/>
+      `,
+      smile: () => `
+        <path d="M90 131 Q100 141 110 131" stroke="#4A3F55" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+      `,
+      open: () => `
+        <path d="M89 130 L111 130 Q111 143 100 143 Q89 143 89 130 Z" fill="#FF8A65" stroke="#4A3F55" stroke-width="2.8"/>
+      `,
+    };
+
+    const PATTERNS = {
+      none: () => '',
+      blush: c => `
+        <ellipse cx="64" cy="130" rx="12" ry="7" fill="${c.blush}" opacity="0.65"/>
+        <ellipse cx="136" cy="130" rx="12" ry="7" fill="${c.blush}" opacity="0.65"/>
+      `,
+      spots: c => `
+        <circle cx="62" cy="146" r="6" fill="${c.shade}" opacity="0.7"/>
+        <circle cx="142" cy="144" r="7" fill="${c.shade}" opacity="0.7"/>
+        <circle cx="134" cy="156" r="4.5" fill="${c.shade}" opacity="0.7"/>
+      `,
+      brow: c => `
+        <path d="M90 88 Q100 83 110 88" stroke="${c.shade}" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M94 96 Q100 92 106 96" stroke="${c.shade}" stroke-width="3" fill="none" stroke-linecap="round"/>
+      `,
+    };
+
+    const ACCESSORIES = {
+      bow: () => `
+        <path d="M100 66 L82 54 L84 74 Z" fill="#FF8A65"/>
+        <path d="M100 66 L118 54 L116 74 Z" fill="#FF8A65"/>
+        <circle cx="100" cy="66" r="6" fill="#FFE3A8"/>
+      `,
+      scarf: () => `
+        <path d="M62 158 Q100 172 138 158 L135 171 Q100 183 65 171 Z" fill="#FF8A65"/>
+        <rect x="114" y="166" width="10" height="20" rx="4" fill="#FF8A65"/>
+      `,
+      cap: () => `
+        <path d="M64 76 Q100 44 136 76 Z" fill="#FFE3A8"/>
+        <rect x="58" y="73" width="84" height="7" rx="3.5" fill="#F8DFA0"/>
+      `,
+      glasses: () => `
+        <circle cx="76" cy="118" r="14" fill="none" stroke="#4A3F55" stroke-width="3.2"/>
+        <circle cx="124" cy="118" r="14" fill="none" stroke="#4A3F55" stroke-width="3.2"/>
+        <line x1="90" y1="118" x2="110" y2="118" stroke="#4A3F55" stroke-width="3.2"/>
+      `,
+      flower: () => `
+        <g transform="translate(132, 64)">
+          <circle cx="0" cy="-7" r="5" fill="#FFD9E3"/>
+          <circle cx="7" cy="-2" r="5" fill="#FFD9E3"/>
+          <circle cx="4" cy="6" r="5" fill="#FFD9E3"/>
+          <circle cx="-4" cy="6" r="5" fill="#FFD9E3"/>
+          <circle cx="-7" cy="-2" r="5" fill="#FFD9E3"/>
+          <circle cx="0" cy="0" r="4.5" fill="#FFE3A8"/>
+        </g>
+      `,
+      crown: () => `
+        <path d="M74 68 L78 46 L92 59 L100 42 L108 59 L122 46 L126 68 Z" fill="#FFD54F"/>
+      `,
+    };
+
+    function petSVG(look, mood = 'idle', size = 160, overrideEyes = null) {
+      const c = PALETTES[look.palette] || PALETTES.strawberry;
+      const eyesKey = overrideEyes || look.eyes;
+      return `
+        <svg viewBox="0 0 200 200" width="${size}" height="${size}"
+             class="pet-svg pet--${mood}" data-mood="${mood}" role="img"
+             aria-label="${escapeHtml(look.name || '寵物')} 的頭像">
+          <g class="pet__ears">${(EARS[look.ears] || EARS.bunny)(c)}</g>
+          <g class="pet__body-group">
+            ${(BODIES[look.body] || BODIES.round)(c)}
+            <!-- Top-left soft highlight -->
+            <ellipse cx="76" cy="94" rx="20" ry="12" fill="#FFFFFF" opacity="0.45" transform="rotate(-22 76 94)"/>
+            <!-- Gentle shadow under chin -->
+            <ellipse cx="100" cy="166" rx="44" ry="8" fill="${c.shade}" opacity="0.42"/>
+            <g class="pet__cheeks">${(PATTERNS[look.pattern] || PATTERNS.blush)(c)}</g>
+            <g class="pet__face">
+              ${(EYES[eyesKey] || EYES.dot)(c)}
+              <g class="pet__mouth">${(MOUTHS[look.mouth] || MOUTHS.omega)(c)}</g>
+            </g>
+            <g class="pet__accessory">${(ACCESSORIES[look.accessory] || ACCESSORIES.bow)(c)}</g>
+          </g>
+        </svg>
+      `;
+    }
+
+    /* =====================================================================
+       B. SOUND SYNTHESIZER (WEB AUDIO API · ZERO EXTERNAL AUDIO FILES)
+       ===================================================================== */
+    const SoundFX = {
+      enabled: true,
+      ctx: null,
+      ensureCtx() {
+        if (!this.enabled) return null;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      },
+      playPop(freq = 520, duration = 0.11, type = 'sine') {
+        try {
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.35, ctx.currentTime + duration);
+          gain.gain.setValueAtTime(0.12, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + duration);
+        } catch (_) {}
+      },
+      playFeed(flavor) {
+        const map = { sweet: 660, salty: 440, sour: 780, spicy: 320, bitter: 500 };
+        this.playPop(map[flavor] || 560, 0.14, 'triangle');
+        setTimeout(() => this.playPop((map[flavor] || 560) * 1.25, 0.16, 'sine'), 110);
+      },
+      playPet() {
+        this.playPop(620, 0.1, 'sine');
+      },
+    };
+
+    /* =====================================================================
+       C. APPLICATION STATE & DEFAULT SAMPLE CLASSMATES
+       ===================================================================== */
+    const STORAGE_KEY = 'pudding_pet_studio_v1';
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function createSampleState() {
+      const now = Date.now();
+      const tKey = todayKey();
+      return {
+        version: 1,
+        updatedAt: new Date(now).toISOString(),
+        activeView: 'meadow',
+        selectedPetId: 'p_momo',
+        leaderboardPeriod: 'all',
+        selectedFlavor: 'sweet',
+        selectedFoodId: 'strawberry_cake',
+        nightOverride: null, // null = auto by hour (22:00-07:00), true/false = manual
+        reducedMotion: false,
+        soundEnabled: true,
+        pettingToday: { date: tKey, counts: {} },
+        config: { workerUrl: '', repoPath: '' },
+        pets: [
+          {
+            id: 'p_momo',
+            name: '桃子布丁',
+            look: { palette: 'strawberry', body: 'round', ears: 'bunny', eyes: 'star', mouth: 'omega', pattern: 'blush', accessory: 'bow' },
+            favoriteFlavor: 'sweet',
+            totalFeedings: 24,
+            fedToday: 2,
+            fedTodayDate: tKey,
+            streak: 6,
+            affection: 78,
+            lastFedAt: new Date(now - 1000 * 60 * 50).toISOString(),
+            lastNote: '今天也要甜滋滋！',
+            lastFeeder: '阿包',
+          },
+          {
+            id: 'p_matcha',
+            name: '抹茶糰子',
+            look: { palette: 'mint', body: 'bun', ears: 'cat', eyes: 'happy', mouth: 'smile', pattern: 'spots', accessory: 'scarf' },
+            favoriteFlavor: 'bitter',
+            totalFeedings: 19,
+            fedToday: 1,
+            fedTodayDate: tKey,
+            streak: 4,
+            affection: 62,
+            lastFedAt: new Date(now - 1000 * 60 * 140).toISOString(),
+            lastNote: '下課一起喝抹茶吧',
+            lastFeeder: '小宇',
+          },
+          {
+            id: 'p_honey',
+            name: '蜜糖熊熊',
+            look: { palette: 'honey', body: 'egg', ears: 'bear', eyes: 'dot', mouth: 'cat', pattern: 'blush', accessory: 'cap' },
+            favoriteFlavor: 'salty',
+            totalFeedings: 15,
+            fedToday: 1,
+            fedTodayDate: tKey,
+            streak: 3,
+            affection: 50,
+            lastFedAt: new Date(now - 1000 * 60 * 260).toISOString(),
+            lastNote: '御飯糰最好吃了！',
+            lastFeeder: '琪琪',
+          },
+          {
+            id: 'p_cloud',
+            name: '雲朵耳耳',
+            look: { palette: 'sky', body: 'drop', ears: 'floppy', eyes: 'wink', mouth: 'o', pattern: 'brow', accessory: 'flower' },
+            favoriteFlavor: 'sour',
+            totalFeedings: 11,
+            fedToday: 0,
+            fedTodayDate: tKey,
+            streak: 2,
+            affection: 38,
+            lastFedAt: new Date(now - 1000 * 60 * 60 * 18).toISOString(),
+            lastNote: '酸酸的檸檬塔好醒腦',
+            lastFeeder: '樂樂',
+          },
+        ],
+        feedings: [
+          { id: 'f_1', petId: 'p_momo', flavor: 'sweet', foodId: 'strawberry_cake', foodName: '草莓蛋糕', by: '阿包', note: '今天也要甜滋滋！', at: new Date(now - 1000 * 60 * 50).toISOString(), points: 2 },
+          { id: 'f_2', petId: 'p_matcha', flavor: 'bitter', foodId: 'matcha_dango', foodName: '抹茶糰子', by: '小宇', note: '下課一起喝抹茶吧', at: new Date(now - 1000 * 60 * 140).toISOString(), points: 2 },
+          { id: 'f_3', petId: 'p_honey', flavor: 'salty', foodId: 'onigiri', foodName: '御飯糰', by: '琪琪', note: '御飯糰最好吃了！', at: new Date(now - 1000 * 60 * 260).toISOString(), points: 2 },
+          { id: 'f_4', petId: 'p_cloud', flavor: 'sour', foodId: 'lemon_tart', foodName: '檸檬塔', by: '樂樂', note: '酸酸的檸檬塔好醒腦', at: new Date(now - 1000 * 60 * 60 * 18).toISOString(), points: 2 },
+        ],
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createSampleState();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.pets) || parsed.pets.length === 0) {
+          return createSampleState();
+        }
+        return normalizeDailyState(parsed);
+      } catch (err) {
+        console.warn('Failed to load state, falling back to sample data:', err);
+        return createSampleState();
+      }
+    }
+
+    function normalizeDailyState(s) {
+      const today = todayKey();
+      s.pets = s.pets.map(p => {
+        if (p.fedTodayDate !== today) {
+          return { ...p, fedToday: 0, fedTodayDate: today };
+        }
+        return p;
+      });
+      if (!s.pettingToday || s.pettingToday.date !== today) {
+        s.pettingToday = { date: today, counts: {} };
+      }
+      return s;
+    }
+
+    function saveState() {
+      try {
+        state.updatedAt = new Date().toISOString();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateSyncLabel();
+      } catch (err) {
+        console.error('Error saving state:', err);
+        showToast('儲存空間已滿，建議匯出資料備份');
+      }
+    }
+
+    /* =====================================================================
+       D. HELPERS: MOOD, LEVEL, HUNGER & ESCAPING
+       ===================================================================== */
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function isNightTime() {
+      if (typeof state.nightOverride === 'boolean') return state.nightOverride;
+      const hour = new Date().getHours();
+      return hour >= 22 || hour < 7;
+    }
+
+    function computeLevel(pet) {
+      return Math.max(1, Math.floor((pet.totalFeedings || 0) / 5) + 1);
+    }
+
+    function computeFullness(pet) {
+      // Base 45% + 20% per meal today (up to 100%)
+      const mealBoost = (pet.fedToday || 0) * 20;
+      let hoursSince = 4;
+      if (pet.lastFedAt) {
+        hoursSince = Math.max(0, (Date.now() - new Date(pet.lastFedAt).getTime()) / (1000 * 3600));
+      }
+      const decay = Math.min(35, Math.floor(hoursSince * 1.5));
+      return Math.max(10, Math.min(100, 45 + mealBoost - decay));
+    }
+
+    function computePetMood(pet) {
+      if (isNightTime()) return 'sleep';
+      if ((pet.fedToday || 0) >= 3) return 'full';
+      const hoursSince = pet.lastFedAt
+        ? (Date.now() - new Date(pet.lastFedAt).getTime()) / (1000 * 3600)
+        : 99;
+      if (hoursSince >= 24) return 'hungry';
+      return 'idle';
+    }
+
+    function moodLabelText(mood) {
+      const labels = {
+        idle: '悠閒待機',
+        happy: '超開心！',
+        eating: '正在大口吃～',
+        full: '今天吃飽飽 嗝～',
+        hungry: '肚子餓餓了...',
+        sleep: '呼呼大睡中 Zzz',
+      };
+      return labels[mood] || '待機中';
+    }
+
+    function getFilteredPets() {
+      const now = Date.now();
+      const todayStr = todayKey();
+      const weekAgo = now - 7 * 24 * 3600 * 1000;
+
+      const scored = state.pets.map(pet => {
+        let score = pet.totalFeedings || 0;
+        if (state.leaderboardPeriod === 'today') {
+          score = state.feedings
+            .filter(f => f.petId === pet.id && todayKeyFromIso(f.at) === todayStr)
+            .reduce((sum, f) => sum + (f.points || 1), 0);
+        } else if (state.leaderboardPeriod === 'week') {
+          score = state.feedings
+            .filter(f => f.petId === pet.id && new Date(f.at).getTime() >= weekAgo)
+            .reduce((sum, f) => sum + (f.points || 1), 0);
+        }
+        return { pet, score };
+      });
+
+      scored.sort((a, b) => b.score - a.score || (b.pet.totalFeedings || 0) - (a.pet.totalFeedings || 0));
+      return scored;
+    }
+
+    function todayKeyFromIso(iso) {
+      const d = new Date(iso);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatRelativeTime(iso) {
+      if (!iso) return '尚未餵食';
+      const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+      if (diffSec < 60) return '剛剛';
+      const mins = Math.floor(diffSec / 60);
+      if (mins < 60) return `${mins} 分鐘前`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs} 小時前`;
+      return `${Math.floor(hrs / 24)} 天前`;
+    }
+
+    /* =====================================================================
+       E. VIEW SWITCHING & GLOBAL UI CONTROLS
+       ===================================================================== */
+    function switchView(viewName) {
+      state.activeView = viewName;
+      ['meadow', 'pet', 'create'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+        const navBtn = document.getElementById(`nav-${v}`);
+        if (navBtn) {
+          navBtn.className = `pill-btn px-4 py-2 text-sm ${v === viewName ? 'btn-coral' : 'btn-soft'}`;
+        }
+      });
+
+      if (viewName === 'meadow') {
+        renderMeadow();
+        renderLeaderboard();
+      } else if (viewName === 'pet') {
+        renderSinglePetView();
+      } else if (viewName === 'create') {
+        initBuilderIfNeeded();
+        updateBuilderPreview();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openPetDetail(petId) {
+      state.selectedPetId = petId;
+      switchView('pet');
+    }
+
+    function toggleNightMode() {
+      state.nightOverride = !isNightTime();
+      applyAtmosphere();
+      renderMeadow();
+      renderLeaderboard();
+      if (state.activeView === 'pet') renderSinglePetView();
+      showToast(state.nightOverride ? '🌙 已切換為夜晚模式，布丁準備睡覺囉' : '☀️ 已切換為日間草原模式');
+    }
+
+    function applyAtmosphere() {
+      const night = isNightTime();
+      document.body.classList.toggle('is-night', night);
+      const btn = document.getElementById('btn-night');
+      const badge = document.getElementById('atmosphere-badge');
+      if (btn) btn.textContent = night ? '🌙 夜晚' : '☀️ 日間';
+      if (badge) badge.textContent = night ? '星夜微光 · 睡覺時間' : '晴朗微風';
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      SoundFX.enabled = state.soundEnabled;
+      document.getElementById('btn-sound').textContent = state.soundEnabled ? '🔊 音效' : '🔇 靜音';
+      if (state.soundEnabled) SoundFX.playPop(580, 0.1);
+      showToast(state.soundEnabled ? '🔊 已開啟可愛音效' : '🔇 已靜音');
+    }
+
+    function toggleReducedMotion() {
+      state.reducedMotion = !state.reducedMotion;
+      document.body.classList.toggle('reduced-motion', state.reducedMotion);
+      document.getElementById('btn-motion').textContent = state.reducedMotion ? '🐢 動畫:關' : '🐇 動畫:開';
+      showToast(state.reducedMotion ? '🐢 已減少動態效果' : '🐇 已恢復彈性動畫');
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pill-btn bg-[#4A3F55] text-white px-5 py-2.5 text-xs sm:text-sm shadow-lg pointer-events-auto';
+      toast.style.animation = 'floatUpFade 2.2s var(--ease-smooth) reverse';
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 2200);
+    }
+
+    function updateSyncLabel() {
+      const el = document.getElementById('last-sync-label');
+      if (!el) return;
+      const d = new Date(state.updatedAt || Date.now());
+      el.textContent = `已同步 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    /* =====================================================================
+       F. MEADOW & LEADERBOARD RENDERING
+       ===================================================================== */
+    function setLeaderboardPeriod(period) {
+      state.leaderboardPeriod = period;
+      ['all', 'today', 'week'].forEach(p => {
+        const tab = document.getElementById(`tab-${p}`);
+        const active = p === period;
+        tab.setAttribute('aria-selected', String(active));
+        tab.className = `pill-btn px-4 py-1.5 text-sm ${active ? 'btn-coral' : 'text-[#7C6F8A] hover:text-[#4A3F55]'}`;
+      });
+      renderLeaderboard();
+    }
+
+    function renderMeadow() {
+      const row = document.getElementById('meadow-pets-row');
+      const ranked = getFilteredPets();
+
+      if (ranked.length === 0) {
+        row.innerHTML = `
+          <div class="sticker-card px-6 py-5 text-center">
+            <div class="text-sm font-extrabold">草地上還空空的～</div>
+            <p class="text-xs text-[#7C6F8A] mt-1">快點右上角「加入我的布丁」建立第一隻寵物吧！</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Show top 6 on the meadow stage, larger for top ranks
+      row.innerHTML = ranked.slice(0, 6).map(({ pet }, idx) => {
+        const size = idx === 0 ? 132 : idx === 1 ? 116 : idx === 2 ? 108 : 96;
+        const mood = computePetMood(pet);
+        const crownHtml = idx === 0
+          ? `<div class="text-center text-lg leading-none -mb-1" title="第一名皇冠">👑</div>`
+          : idx === 1
+          ? `<div class="text-center text-sm leading-none -mb-1" title="第二名">🥈</div>`
+          : idx === 2
+          ? `<div class="text-center text-sm leading-none -mb-1" title="第三名">🥉</div>`
+          : '';
+
+        const bubbleText = pet.lastNote
+          ? escapeHtml(pet.lastNote)
+          : `${escapeHtml(pet.name)} 準備好囉！`;
+
+        return `
+          <button type="button" onclick="openPetDetail('${pet.id}')" class="group relative flex flex-col items-center bg-transparent border-0 p-1 cursor-pointer transition-transform hover:-translate-y-2">
+            <!-- Floating speech bubble -->
+            <div class="mb-1.5 px-3 py-1 rounded-2xl bg-white/95 text-[#4A3F55] text-[11px] font-extrabold shadow-[0_3px_0_rgba(74,63,85,0.08)] max-w-[130px] truncate opacity-95 group-hover:scale-105 transition-transform">
+              ${bubbleText}
+            </div>
+            ${crownHtml}
+            ${petSVG({ ...pet.look, name: pet.name }, mood, size)}
+            <span class="mt-1 px-2.5 py-0.5 rounded-full bg-white/85 text-[#4A3F55] text-xs font-extrabold shadow-[0_2px_0_rgba(74,63,85,0.06)]">
+              ${escapeHtml(pet.name)}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderLeaderboard() {
+      const grid = document.getElementById('leaderboard-grid');
+      const ranked = getFilteredPets();
+
+      if (ranked.length === 0) {
+        grid.innerHTML = `<p class="text-sm text-[#7C6F8A] col-span-full text-center py-6">目前還沒有寵物資料。</p>`;
+        return;
+      }
+
+      const periodSuffix = state.leaderboardPeriod === 'all' ? '次餵食' : state.leaderboardPeriod === 'today' ? '今日分' : '本週分';
+      const medalStyles = [
+        'bg-[#FFE3A8] text-[#4A3F55] ring-2 ring-[#FF8A65]', // #1 Gold
+        'bg-[#E6ECF5] text-[#4A3F55]',                        // #2 Silver
+        'bg-[#FFD9C2] text-[#4A3F55]',                        // #3 Bronze
+      ];
+
+      grid.innerHTML = ranked.map(({ pet, score }, index) => {
+        const badgeClass = medalStyles[index] || 'bg-[#FFF8F0] text-[#7C6F8A]';
+        const fav = FLAVORS[pet.favoriteFlavor] || FLAVORS.sweet;
+        const lv = computeLevel(pet);
+        const mood = computePetMood(pet);
+        const glowClass = index === 0 ? 'ring-2 ring-[#FFE3A8]' : '';
+
+        return `
+          <div class="sticker-card sticker-card-interactive p-4 flex items-center justify-between gap-3 ${glowClass}">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center font-rounded font-extrabold text-sm tabular-nums shrink-0 ${badgeClass}">
+                ${index + 1}
+              </div>
+              <button type="button" onclick="openPetDetail('${pet.id}')" class="shrink-0 bg-[#FFF8F0] rounded-2xl p-1 cursor-pointer border-0">
+                ${petSVG({ ...pet.look, name: pet.name }, mood, 64)}
+              </button>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="openPetDetail('${pet.id}')" class="font-rounded font-extrabold text-base truncate text-left hover:text-[#FF8A65] bg-transparent border-0 p-0 cursor-pointer">
+                    ${escapeHtml(pet.name)}
+                  </button>
+                  <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#FFF8F0] text-[#7C6F8A]">
+                    Lv.${lv}
+                  </span>
+                </div>
+                <div class="text-xs font-bold text-[#7C6F8A] truncate mt-0.5">
+                  最愛 ${fav.emoji}${fav.label} · 🔥${pet.streak || 0}天
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col items-end shrink-0 gap-1.5">
+              <span class="px-3 py-1 rounded-full bg-[#FFF3E8] text-[#FF8A65] font-rounded font-extrabold text-sm tabular-nums">
+                ${score} ${periodSuffix}
+              </span>
+              <button type="button" onclick="openPetDetail('${pet.id}')" class="pill-btn btn-coral px-3 py-1 text-xs">
+                去餵食
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =====================================================================
+       G. SINGLE PET INTERACTION, DRAG-AND-DROP & FEEDING LOGIC
+       ===================================================================== */
+    function renderSinglePetView() {
+      const pet = state.pets.find(p => p.id === state.selectedPetId) || state.pets[0];
+      if (!pet) return;
+      state.selectedPetId = pet.id;
+
+      // Render pet selector pills
+      document.getElementById('pet-selector-pills').innerHTML = state.pets.map(p => {
+        const active = p.id === pet.id;
+        return `
+          <button type="button" onclick="openPetDetail('${p.id}')" class="pill-btn px-3.5 py-1.5 text-xs ${active ? 'btn-coral' : 'btn-soft'}">
+            ${escapeHtml(p.name)}
+          </button>
+        `;
+      }).join('');
+
+      const lv = computeLevel(pet);
+      const fullness = computeFullness(pet);
+      const mood = computePetMood(pet);
+      const fav = FLAVORS[pet.favoriteFlavor] || FLAVORS.sweet;
+
+      document.getElementById('detail-pet-name').textContent = pet.name;
+      document.getElementById('detail-pet-level').textContent = `Lv.${lv}`;
+      document.getElementById('detail-pet-streak').textContent = `🔥 連續 ${pet.streak || 0} 天`;
+      document.getElementById('detail-pet-fav').textContent = `最愛口味：${fav.emoji} ${fav.label} · 最近餵食：${pet.lastFeeder ? escapeHtml(pet.lastFeeder) : '尚未有人餵食'}`;
+      document.getElementById('detail-pet-total').textContent = `${pet.totalFeedings || 0} 次`;
+
+      document.getElementById('detail-pet-avatar').innerHTML = petSVG({ ...pet.look, name: pet.name }, mood, 210);
+      document.getElementById('arena-speech').textContent = pet.lastNote
+        ? `「${pet.lastNote}」`
+        : '點我摸摸頭，或把食物拖曳過來餵我吧！';
+
+      // Today's 3-meal check dots
+      const meals = ['早餐', '午餐', '晚餐'];
+      const fedCount = Math.min(3, pet.fedToday || 0);
+      document.getElementById('meal-dots-container').innerHTML = meals.map((label, i) => {
+        const done = i < fedCount;
+        return `
+          <span class="inline-flex items-center gap-1 ${done ? 'text-[#4A3F55]' : 'text-[#7C6F8A]/60'}">
+            <span class="w-3 h-3 rounded-full inline-block ${done ? 'bg-[#FF8A65]' : 'bg-[#4A3F55]/15'}"></span>
+            ${label}
+          </span>
+        `;
+      }).join('');
+
+      // Meters
+      document.getElementById('stat-fullness-val').textContent = `${fullness}%`;
+      document.getElementById('stat-fullness-bar').style.width = `${fullness}%`;
+      const aff = Math.min(100, pet.affection || 0);
+      document.getElementById('stat-affection-val').textContent = `${aff}/100`;
+      document.getElementById('stat-affection-bar').style.width = `${aff}%`;
+      document.getElementById('stat-mood-label').textContent = moodLabelText(mood);
+      document.getElementById('stat-last-fed').textContent = `上次：${formatRelativeTime(pet.lastFedAt)}`;
+
+      renderFlavorSelector();
+      renderFoodItems();
+      renderFeedingHistory(pet.id);
+    }
+
+    function renderFlavorSelector() {
+      const container = document.getElementById('flavor-selector');
+      container.innerHTML = Object.values(FLAVORS).map(f => {
+        const selected = state.selectedFlavor === f.id;
+        return `
+          <button type="button" onclick="selectFlavor('${f.id}')" class="flex flex-col items-center gap-1 p-2.5 rounded-2xl transition-transform cursor-pointer border-0 ${selected ? 'ring-2 ring-[#4A3F55] scale-105 bg-white shadow-[0_3px_0_rgba(74,63,85,0.12)]' : 'bg-[#FFF8F0] hover:scale-102'}">
+            <span class="w-9 h-9 rounded-full flex items-center justify-center text-lg shadow-inner" style="background:${f.swatch}">
+              ${f.emoji}
+            </span>
+            <span class="text-xs font-extrabold text-[#4A3F55]">${f.label}${selected ? ' ✓' : ''}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectFlavor(flavorId) {
+      state.selectedFlavor = flavorId;
+      const list = FOODS[flavorId] || FOODS.sweet;
+      if (!list.some(item => item.id === state.selectedFoodId)) {
+        state.selectedFoodId = list[0].id;
+      }
+      SoundFX.playPop(540, 0.08);
+      renderFlavorSelector();
+      renderFoodItems();
+    }
+
+    function renderFoodItems() {
+      const grid = document.getElementById('food-items-grid');
+      const items = FOODS[state.selectedFlavor] || FOODS.sweet;
+      grid.innerHTML = items.map(item => {
+        const active = state.selectedFoodId === item.id;
+        return `
+          <div
+            draggable="true"
+            ondragstart="handleFoodDragStart(event, '${state.selectedFlavor}', '${item.id}')"
+            onclick="selectFood('${item.id}')"
+            class="p-2.5 rounded-2xl flex flex-col items-center text-center cursor-pointer transition-all select-none ${active ? 'bg-[#FFF3E8] ring-2 ring-[#FF8A65] -translate-y-0.5' : 'bg-[#FFF8F0] hover:bg-[#FFF3E8]'}"
+          >
+            ${foodSVG(item, 48)}
+            <span class="text-xs font-extrabold text-[#4A3F55] mt-1">${escapeHtml(item.name)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectFood(foodId) {
+      state.selectedFoodId = foodId;
+      SoundFX.playPop(600, 0.08);
+      renderFoodItems();
+    }
+
+    // Drag and Drop onto Pet Arena
+    let draggedFoodPayload = null;
+    function handleFoodDragStart(event, flavor, foodId) {
+      draggedFoodPayload = { flavor, foodId };
+      state.selectedFlavor = flavor;
+      state.selectedFoodId = foodId;
+      try {
+        event.dataTransfer.setData('text/plain', JSON.stringify(draggedFoodPayload));
+      } catch (_) {}
+    }
+
+    function handleArenaDragOver(event) {
+      event.preventDefault();
+      document.getElementById('pet-arena').classList.add('border-[#FF8A65]', 'bg-[#FFF8F0]');
+    }
+
+    function handleArenaDrop(event) {
+      event.preventDefault();
+      const arena = document.getElementById('pet-arena');
+      arena.classList.remove('border-[#FF8A65]', 'bg-[#FFF8F0]');
+      let payload = draggedFoodPayload;
+      try {
+        const raw = event.dataTransfer.getData('text/plain');
+        if (raw) payload = JSON.parse(raw);
+      } catch (_) {}
+      if (payload && payload.flavor && payload.foodId) {
+        state.selectedFlavor = payload.flavor;
+        state.selectedFoodId = payload.foodId;
+      }
+      performFeeding();
+      draggedFoodPayload = null;
+    }
+
+    function submitFeeding(event) {
+      event.preventDefault();
+      performFeeding();
+    }
+
+    function performFeeding() {
+      const pet = state.pets.find(p => p.id === state.selectedPetId);
+      if (!pet) return;
+
+      const flavorKey = state.selectedFlavor || 'sweet';
+      const flavorMeta = FLAVORS[flavorKey] || FLAVORS.sweet;
+      const foodList = FOODS[flavorKey] || FOODS.sweet;
+      const foodItem = foodList.find(f => f.id === state.selectedFoodId) || foodList[0];
+
+      const feederInput = document.getElementById('feeder-name');
+      const noteInput = document.getElementById('feeding-note');
+      const feederName = (feederInput ? feederInput.value.trim() : '') || '班級同學';
+      const noteText = noteInput ? noteInput.value.trim() : '';
+
+      const isFavorite = pet.favoriteFlavor === flavorKey;
+      const bitterBonus = flavorKey === 'bitter' ? 2 : 0;
+      const pointsEarned = isFavorite ? 2 : 1;
+      const affectionEarned = (isFavorite ? 8 : 5) + bitterBonus;
+
+      pet.totalFeedings = (pet.totalFeedings || 0) + pointsEarned;
+      pet.fedToday = (pet.fedToday || 0) + 1;
+      pet.fedTodayDate = todayKey();
+      pet.streak = Math.max(1, (pet.streak || 0) + (pet.fedToday === 1 ? 1 : 0));
+      pet.affection = Math.min(100, (pet.affection || 0) + affectionEarned);
+      pet.lastFedAt = new Date().toISOString();
+      pet.lastFeeder = feederName;
+      if (noteText) {
+        pet.lastNote = noteText;
+      } else {
+        pet.lastNote = `${flavorMeta.emoji} ${foodItem.name} 好好吃！`;
+      }
+
+      const record = {
+        id: `f_${Date.now()}`,
+        petId: pet.id,
+        flavor: flavorKey,
+        foodId: foodItem.id,
+        foodName: foodItem.name,
+        by: feederName,
+        note: pet.lastNote,
+        at: pet.lastFedAt,
+        points: pointsEarned,
+      };
+      state.feedings.unshift(record);
+      if (state.feedings.length > 500) {
+        state.feedings = state.feedings.slice(0, 500);
+      }
+
+      saveState();
+      SoundFX.playFeed(flavorKey);
+      playFlavorReaction(pet, flavorKey, isFavorite);
+
+      if (noteInput) noteInput.value = '';
+      showToast(`${flavorMeta.emoji} ${feederName} 餵給 ${pet.name}「${foodItem.name}」${isFavorite ? '（最愛 +2分！）' : ''}`);
+      renderSinglePetView();
+    }
+
+    function playFlavorReaction(pet, flavorKey, isFavorite) {
+      const avatarBox = document.getElementById('detail-pet-avatar');
+      if (!avatarBox) return;
+
+      const overrideEyes = flavorKey === 'sweet' ? 'heart' : flavorKey === 'sour' ? 'sour' : null;
+      avatarBox.innerHTML = petSVG({ ...pet.look, name: pet.name }, 'eating', 210, overrideEyes);
+      const svgEl = avatarBox.querySelector('svg');
+      if (svgEl) {
+        svgEl.classList.add(`reaction--${flavorKey}`);
+      }
+
+      const particleMap = {
+        sweet: '💖',
+        salty: '🍙',
+        sour: '🍋',
+        spicy: '🔥',
+        bitter: '🍵+2',
+      };
+      spawnParticle(avatarBox, particleMap[flavorKey] || '✨');
+      if (isFavorite) {
+        setTimeout(() => spawnParticle(avatarBox, '⭐最愛！'), 180);
+      }
+
+      const flavorMeta = FLAVORS[flavorKey];
+      const speech = document.getElementById('arena-speech');
+      if (speech && flavorMeta) {
+        speech.textContent = `${flavorMeta.emoji} ${flavorMeta.reactionText}`;
+      }
+
+      setTimeout(() => {
+        if (state.activeView === 'pet') {
+          renderSinglePetView();
+        }
+      }, 900);
+    }
+
+    function petThePet(event) {
+      const pet = state.pets.find(p => p.id === state.selectedPetId);
+      if (!pet) return;
+
+      const today = todayKey();
+      const currentCount = state.pettingToday.counts[pet.id] || 0;
+      const avatarBox = document.getElementById('detail-pet-avatar');
+
+      SoundFX.playPet();
+      if (currentCount < 5) {
+        state.pettingToday.counts[pet.id] = currentCount + 1;
+        pet.affection = Math.min(100, (pet.affection || 0) + 1);
+        saveState();
+        spawnParticle(avatarBox, '💕 +1');
+        showToast(`摸摸 ${pet.name}！好感度 +1（今日 ${currentCount + 1}/5）`);
+      } else {
+        spawnParticle(avatarBox, '😊');
+        showToast(`${pet.name} 今天被摸摸好多次囉，明天再來～`);
+      }
+
+      if (avatarBox) {
+        avatarBox.innerHTML = petSVG({ ...pet.look, name: pet.name }, 'happy', 210, 'heart');
+        setTimeout(() => {
+          if (state.activeView === 'pet') renderSinglePetView();
+        }, 700);
+      }
+    }
+
+    function spawnParticle(container, text) {
+      if (!container) return;
+      const el = document.createElement('span');
+      el.className = 'floating-particle text-base sm:text-lg';
+      el.textContent = text;
+      const randomX = 35 + Math.random() * 30;
+      el.style.left = `${randomX}%`;
+      el.style.top = '22%';
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 1150);
+    }
+
+    function renderFeedingHistory(petId) {
+      const list = document.getElementById('feeding-history-list');
+      const items = state.feedings.filter(f => f.petId === petId);
+      if (items.length === 0) {
+        list.innerHTML = `<p class="text-xs text-[#7C6F8A] py-4 text-center">還沒有餵食紀錄，快送出第一份點心吧！</p>`;
+        return;
+      }
+
+      list.innerHTML = items.slice(0, 20).map(item => {
+        const fl = FLAVORS[item.flavor] || FLAVORS.sweet;
+        return `
+          <div class="p-3 rounded-2xl bg-[#FFF8F0] flex items-center justify-between gap-3 text-xs">
+            <div class="min-w-0">
+              <div class="font-extrabold text-[#4A3F55]">
+                ${fl.emoji} <span class="text-[#FF8A65]">${escapeHtml(item.by)}</span> 餵了「${escapeHtml(item.foodName)}」
+              </div>
+              <div class="text-[#7C6F8A] truncate mt-0.5">${escapeHtml(item.note || '')}</div>
+            </div>
+            <span class="text-[11px] font-bold text-[#7C6F8A] shrink-0">
+              ${formatRelativeTime(item.at)}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =====================================================================
+       H. CREATE PET BUILDER (零件組裝器)
+       ===================================================================== */
+    let builderInitialized = false;
+    function initBuilderIfNeeded() {
+      if (builderInitialized) return;
+      builderInitialized = true;
+
+      const paletteBox = document.getElementById('builder-palettes');
+      paletteBox.innerHTML = Object.entries(PALETTES).map(([key, p], idx) => `
+        <button type="button" data-palette="${key}" onclick="selectBuilderPalette('${key}')" class="builder-palette-btn pill-btn px-3.5 py-2 text-xs flex items-center gap-2 ${idx === 0 ? 'ring-2 ring-[#4A3F55] bg-white' : 'bg-[#FFF8F0]'}">
+          <span class="w-4 h-4 rounded-full inline-block" style="background:${p.body}; box-shadow: inset 0 0 0 1px rgba(74,63,85,0.15)"></span>
+          ${p.label}
+        </button>
+      `).join('');
+    }
+
+    let selectedBuilderPalette = 'strawberry';
+    function selectBuilderPalette(key) {
+      selectedBuilderPalette = key;
+      document.querySelectorAll('.builder-palette-btn').forEach(btn => {
+        const isSel = btn.dataset.palette === key;
+        btn.className = `builder-palette-btn pill-btn px-3.5 py-2 text-xs flex items-center gap-2 ${isSel ? 'ring-2 ring-[#4A3F55] bg-white' : 'bg-[#FFF8F0]'}`;
+      });
+      SoundFX.playPop(500, 0.08);
+      updateBuilderPreview();
+    }
+
+    function getBuilderLook() {
+      return {
+        palette: selectedBuilderPalette,
+        body: document.getElementById('part-body').value,
+        ears: document.getElementById('part-ears').value,
+        eyes: document.getElementById('part-eyes').value,
+        mouth: document.getElementById('part-mouth').value,
+        pattern: document.getElementById('part-pattern').value,
+        accessory: document.getElementById('part-accessory').value,
+      };
+    }
+
+    function updateBuilderPreview() {
+      initBuilderIfNeeded();
+      const nameVal = document.getElementById('new-pet-name').value.trim() || '新布丁';
+      const favKey = document.getElementById('new-pet-fav').value;
+      const look = getBuilderLook();
+      const pal = PALETTES[look.palette] || PALETTES.strawberry;
+      const fav = FLAVORS[favKey] || FLAVORS.sweet;
+
+      document.getElementById('builder-preview-box').innerHTML = petSVG({ ...look, name: nameVal }, 'idle', 176);
+      document.getElementById('builder-preview-name').textContent = nameVal;
+      document.getElementById('builder-preview-meta').textContent = `${pal.label}色票 · 最愛${fav.emoji}${fav.label}`;
+    }
+
+    document.addEventListener('input', e => {
+      if (e.target && e.target.id === 'new-pet-name') {
+        updateBuilderPreview();
+      }
+    });
+
+    function randomizeBuilder() {
+      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+      selectBuilderPalette(pick(Object.keys(PALETTES)));
+      document.getElementById('part-body').value = pick(Object.keys(BODIES));
+      document.getElementById('part-ears').value = pick(Object.keys(EARS));
+      document.getElementById('part-eyes').value = pick(['dot', 'round', 'star', 'happy', 'wink', 'sleep']);
+      document.getElementById('part-mouth').value = pick(Object.keys(MOUTHS));
+      document.getElementById('part-pattern').value = pick(Object.keys(PATTERNS));
+      document.getElementById('part-accessory').value = pick(Object.keys(ACCESSORIES));
+      document.getElementById('new-pet-fav').value = pick(Object.keys(FLAVORS));
+      SoundFX.playPop(720, 0.12, 'triangle');
+      updateBuilderPreview();
+    }
+
+    function handleCreatePet(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById('new-pet-name');
+      const petName = nameInput.value.trim();
+      if (!petName) return;
+
+      const newPet = {
+        id: `p_${Date.now()}`,
+        name: petName,
+        look: getBuilderLook(),
+        favoriteFlavor: document.getElementById('new-pet-fav').value,
+        totalFeedings: 0,
+        fedToday: 0,
+        fedTodayDate: todayKey(),
+        streak: 1,
+        affection: 15,
+        lastFedAt: null,
+        lastNote: `大家好，我是 ${petName}！`,
+        lastFeeder: '',
+      };
+
+      state.pets.push(newPet);
+      state.selectedPetId = newPet.id;
+      saveState();
+      SoundFX.playFeed('sweet');
+      nameInput.value = '';
+      showToast(`🎉 歡迎「${petName}」加入布丁草原！`);
+      switchView('pet');
+    }
+
+    /* =====================================================================
+       I. ADMIN & DATA TRANSPARENCY MODAL
+       ===================================================================== */
+    function openAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('cfg-worker-url').value = state.config?.workerUrl || '';
+      document.getElementById('cfg-repo-path').value = state.config?.repoPath || '';
+      document.getElementById('admin-json-preview').textContent = JSON.stringify({
+        version: state.version,
+        updatedAt: state.updatedAt,
+        petCount: state.pets.length,
+        feedingCount: state.feedings.length,
+        pets: state.pets.slice(0, 3),
+      }, null, 2);
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function resetDailyProgress() {
+      const today = todayKey();
+      state.pets = state.pets.map(p => ({ ...p, fedToday: 0, fedTodayDate: today }));
+      state.pettingToday = { date: today, counts: {} };
+      saveState();
+      openAdminModal();
+      renderMeadow();
+      renderLeaderboard();
+      showToast('🔄 已重置今日三餐打卡與摸摸次數');
+    }
+
+    function restoreSampleClassmates() {
+      state = createSampleState();
+      saveState();
+      openAdminModal();
+      renderMeadow();
+      renderLeaderboard();
+      showToast('🌱 已還原班級範例寵物資料');
+    }
+
+    function exportFeedingsCSV() {
+      const header = ['id,petId,flavor,foodName,by,note,at,points'];
+      const rows = state.feedings.map(f =>
+        [f.id, f.petId, f.flavor, f.foodName, f.by, f.note || '', f.at, f.points || 1]
+          .map(val => `"${String(val ?? '').replace(/"/g, '""')}"`)
+          .join(',')
+      );
+      const blob = new Blob([header.concat(rows).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pudding-feedings-${todayKey()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('📥 已下載餵食紀錄 CSV');
+    }
+
+    function copyJsonSnapshot() {
+      const jsonText = JSON.stringify({ pets: state.pets, feedings: state.feedings }, null, 2);
+      const ta = document.createElement('textarea');
+      ta.value = jsonText;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋 已複製 JSON 資料到剪貼簿');
+      } catch (_) {
+        showToast('無法自動複製，請從下方預覽框選取');
+      }
+      ta.remove();
+    }
+
+    function saveBackendConfig() {
+      state.config = {
+        workerUrl: document.getElementById('cfg-worker-url').value.trim(),
+        repoPath: document.getElementById('cfg-repo-path').value.trim(),
+      };
+      saveState();
+      showToast('☁️ 已儲存 GitHub / Worker 連線設定');
+    }
+
+    /* =====================================================================
+       J. INITIALIZATION
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      applyAtmosphere();
+      updateSyncLabel();
+      renderMeadow();
+      renderLeaderboard();
+    });
+  </script>
+</body>
+</html>
