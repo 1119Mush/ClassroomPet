@@ -469,11 +469,14 @@
         <button id="nav-meadow" type="button" onclick="switchView('meadow')" class="pill-btn px-4 py-2 text-sm btn-coral">
           🌿 寵物草原
         </button>
+        <button id="nav-requests" type="button" onclick="switchView('requests')" class="pill-btn px-4 py-2 text-sm btn-soft">
+          📝 想吃什麼 <span id="nav-pending-badge" class="ml-1 px-2 py-0.5 rounded-full text-xs bg-[#FFEFC9] text-[#4A3F55] tabular-nums">0</span>
+        </button>
         <button id="nav-pet" type="button" onclick="switchView('pet')" class="pill-btn px-4 py-2 text-sm btn-soft">
-          🍮 親密互動
+          🍮 現實餵食與互動
         </button>
         <button id="nav-create" type="button" onclick="switchView('create')" class="pill-btn px-4 py-2 text-sm btn-soft">
-          ✨ 建立寵物
+          ✨ 建立同學寵物
         </button>
       </nav>
 
@@ -536,7 +539,7 @@
         </svg>
 
         <!-- Pets Standing on Meadow -->
-        <div id="meadow-pets-row" class="relative z-10 mt-10 pt-4 flex flex-wrap items-end justify-center gap-4 sm:gap-7 min-h-[170px]">
+        <div id="meadow-pets-row" class="relative z-10 mt-10 pt-4 flex flex-wrap items-end justify-center gap-4 sm:gap-7 min-h-[180px]">
           <!-- Rendered dynamically via JS -->
         </div>
       </div>
@@ -578,7 +581,125 @@
     </section>
 
     <!-- ===================================================================
-         VIEW 2: SINGLE PET INTERACTION & FEEDING (單寵親密互動與餵食)
+         VIEW 1.5: CLASSMATE FOOD REQUESTS & "WHAT THEY WANT TO EAT" OVERVIEW
+         =================================================================== -->
+    <section id="view-requests" class="hidden space-y-6">
+      <!-- Overview Summary ("大概想吃什麼" 一目了然) -->
+      <div class="sticker-card p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-rounded font-extrabold text-xl sm:text-2xl">🍽️ 同學想吃什麼總覽</h2>
+            <p class="text-xs sm:text-sm text-[#7C6F8A] mt-0.5">
+              看看大家最近都在申請什麼食物，方便你在現實中準備點心，一鍵送出就能記錄並完成申請！
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="req-filter-pending" type="button" onclick="setRequestFilter('pending')" class="pill-btn px-4 py-1.5 text-xs sm:text-sm btn-coral">
+              待滿足申請
+            </button>
+            <button id="req-filter-all" type="button" onclick="setRequestFilter('all')" class="pill-btn px-4 py-1.5 text-xs sm:text-sm btn-soft">
+              全部紀錄
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Quick Overview Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-2xl bg-[#FFF8F0]">
+            <div class="text-xs font-extrabold text-[#7C6F8A]">🔥 熱門想吃食物排行</div>
+            <div id="overview-top-foods" class="mt-2 space-y-1.5 text-sm font-extrabold text-[#4A3F55]">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#FFF8F0]">
+            <div class="text-xs font-extrabold text-[#7C6F8A]">🎨 口味偏好分佈（申請中）</div>
+            <div id="overview-flavor-bars" class="mt-2 space-y-2 text-xs font-extrabold">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#FFF8F0] flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-extrabold text-[#7C6F8A]">📊 申請進度摘要</div>
+              <div id="overview-counts" class="mt-2 font-rounded font-extrabold text-2xl text-[#FF8A65] tabular-nums">
+                0 筆待處理
+              </div>
+              <p id="overview-sub-summary" class="text-xs text-[#7C6F8A] mt-1">
+                尚無同學提出食物申請
+              </p>
+            </div>
+            <button type="button" onclick="switchView('create')" class="pill-btn btn-soft px-3.5 py-1.5 text-xs self-start mt-3">
+              + 新增同學寵物
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-Column: Submit Food Request Form + Pending/All Requests List -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Submit Request Form (5 cols) -->
+        <form id="food-request-form" onsubmit="handleCreateFoodRequest(event)" class="lg:col-span-5 sticker-card p-5 sm:p-6 space-y-4 h-fit">
+          <div>
+            <h3 class="font-rounded font-extrabold text-lg sm:text-xl">🙋 同學食物申請單</h3>
+            <p class="text-xs text-[#7C6F8A] mt-0.5">
+              讓同學填寫想吃的食物與理由，讓你掌握大家想吃什麼。
+            </p>
+          </div>
+
+          <div>
+            <label for="req-pet-select" class="block text-xs font-extrabold text-[#7C6F8A] mb-1">哪位同學寵物想吃？ *</label>
+            <select id="req-pet-select" required class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF8F0] border border-[#4A3F55]/15 text-sm font-bold">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-[#7C6F8A] mb-1.5">想吃的口味</label>
+            <div id="req-flavor-selector" class="grid grid-cols-5 gap-1.5">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <div>
+            <label for="req-food-name" class="block text-xs font-extrabold text-[#7C6F8A] mb-1">想吃的食物名稱 *</label>
+            <input id="req-food-name" type="text" required maxlength="24" placeholder="例如：珍珠奶茶、起司蛋餅、抹茶糰子" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF8F0] border border-[#4A3F55]/15 text-sm font-bold" />
+            <div id="req-food-suggestions" class="flex flex-wrap gap-1.5 mt-2">
+              <!-- Quick suggestion pills -->
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="req-by-name" class="block text-xs font-extrabold text-[#7C6F8A] mb-1">申請人暱稱</label>
+              <input id="req-by-name" type="text" maxlength="16" placeholder="例如：小華" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF8F0] border border-[#4A3F55]/15 text-sm font-bold" />
+            </div>
+            <div>
+              <label for="req-note" class="block text-xs font-extrabold text-[#7C6F8A] mb-1">想吃的原因／備註</label>
+              <input id="req-note" type="text" maxlength="36" placeholder="例如：今天考完試好想吃！" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF8F0] border border-[#4A3F55]/15 text-sm font-bold" />
+            </div>
+          </div>
+
+          <button type="submit" class="pill-btn btn-coral w-full py-3 text-sm sm:text-base">
+            📝 送出食物申請
+          </button>
+        </form>
+
+        <!-- Requests Feed Cards (7 cols) -->
+        <div class="lg:col-span-7 sticker-card p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-rounded font-extrabold text-lg sm:text-xl">📋 申請清單</h3>
+            <span id="requests-list-count" class="text-xs font-extrabold text-[#7C6F8A]">0 筆</span>
+          </div>
+          <div id="food-requests-list" class="space-y-3">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 2: SINGLE PET INTERACTION & REAL-WORLD FEEDING (單寵現實餵食與互動)
          =================================================================== -->
     <section id="view-pet" class="hidden space-y-6">
       <!-- Pet Switcher Bar -->
@@ -624,7 +745,7 @@
             <!-- Interactive Grass Patch Arena -->
             <div id="pet-arena" ondragover="handleArenaDragOver(event)" ondrop="handleArenaDrop(event)" class="relative rounded-3xl bg-gradient-to-b from-[#EAF4FF] via-[#F7FBFF] to-[#CDEFD8] p-6 min-h-[290px] flex flex-col items-center justify-center border-2 border-dashed border-transparent transition-colors">
               <div id="arena-speech" class="mb-2 px-4 py-1.5 rounded-2xl bg-white shadow-[0_3px_0_rgba(74,63,85,0.08)] text-xs sm:text-sm font-bold text-[#4A3F55] max-w-xs text-center">
-                戳戳我或拖曳食物過來餵我吧！
+                現實給完食物後點我記錄，或戳戳我互動！
               </div>
 
               <!-- Pet SVG Container (Click/Tap to Pet!) -->
@@ -677,34 +798,35 @@
 
           <!-- Feeding History Log -->
           <div class="sticker-card p-5 sm:p-6">
-            <h3 class="font-rounded font-extrabold text-lg mb-3">📜 餵食紀錄</h3>
+            <h3 class="font-rounded font-extrabold text-lg mb-3">📜 現實餵食紀錄</h3>
             <div id="feeding-history-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
               <!-- Rendered dynamically via JS -->
             </div>
           </div>
         </div>
 
-        <!-- Right Column: Flavor & Food Selector + Feeding Form (5 cols) -->
-        <div class="lg:col-span-5">
+        <!-- Right Column: Real-World Feeding Recorder + Pet's Open Requests (5 cols) -->
+        <div class="lg:col-span-5 space-y-6">
           <form id="feeding-form" onsubmit="submitFeeding(event)" class="sticker-card p-5 sm:p-6 space-y-5 sticky top-20">
             <div>
-              <h3 class="font-rounded font-extrabold text-xl">🍱 選擇口味與食物</h3>
+              <h3 class="font-rounded font-extrabold text-xl">🍱 記錄現實餵食</h3>
               <p class="text-xs text-[#7C6F8A] mt-0.5">
-                可直接在下方點選餵食，或把食物圖示拖曳到左側寵物身上！
+                輸入你現實中實際給的食物（或點選快選／拖曳圖示），記錄後會觸發表情動畫與排行更新。
               </p>
             </div>
 
             <!-- 5 Flavor Color Swatches -->
             <div>
-              <label class="block text-xs font-extrabold text-[#7C6F8A] mb-2">1. 挑選口味</label>
+              <label class="block text-xs font-extrabold text-[#7C6F8A] mb-2">1. 實際給的口味</label>
               <div id="flavor-selector" class="grid grid-cols-5 gap-2">
                 <!-- Rendered via JS -->
               </div>
             </div>
 
-            <!-- SVG Food Choices for Selected Flavor -->
+            <!-- Custom Food Input + SVG Food Quick Picks -->
             <div>
-              <label class="block text-xs font-extrabold text-[#7C6F8A] mb-2">2. 挑選食物（可拖曳或點選）</label>
+              <label for="custom-food-name" class="block text-xs font-extrabold text-[#7C6F8A] mb-1.5">2. 實際給的食物名稱（可自訂或點選下方快選）</label>
+              <input id="custom-food-name" type="text" maxlength="24" placeholder="例如：布丁、御飯糰、巧克力餅乾..." class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF8F0] border border-[#4A3F55]/15 text-sm font-bold text-[#4A3F55] mb-2.5" />
               <div id="food-items-grid" class="grid grid-cols-3 gap-2.5">
                 <!-- Rendered via JS -->
               </div>
@@ -713,19 +835,27 @@
             <!-- Feeder Nickname & Note -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label for="feeder-name" class="block text-xs font-extrabold text-[#7C6F8A] mb-1">你的暱稱</label>
-                <input id="feeder-name" type="text" maxlength="16" placeholder="例如：阿包" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF8F0] border border-[#4A3F55]/15 text-sm font-bold text-[#4A3F55]" />
+                <label for="feeder-name" class="block text-xs font-extrabold text-[#7C6F8A] mb-1">記錄者／餵食者</label>
+                <input id="feeder-name" type="text" maxlength="16" placeholder="例如：我（班長）" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF8F0] border border-[#4A3F55]/15 text-sm font-bold text-[#4A3F55]" />
               </div>
               <div>
-                <label for="feeding-note" class="block text-xs font-extrabold text-[#7C6F8A] mb-1">想說的話（選填）</label>
-                <input id="feeding-note" type="text" maxlength="36" placeholder="今天也要元氣滿滿！" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF8F0] border border-[#4A3F55]/15 text-sm font-bold text-[#4A3F55]" />
+                <label for="feeding-note" class="block text-xs font-extrabold text-[#7C6F8A] mb-1">現實觀察／留言（選填）</label>
+                <input id="feeding-note" type="text" maxlength="36" placeholder="例如：秒殺吃完超開心！" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF8F0] border border-[#4A3F55]/15 text-sm font-bold text-[#4A3F55]" />
               </div>
             </div>
 
             <!-- Submit Button -->
             <button type="submit" id="btn-submit-feed" class="pill-btn btn-coral w-full py-3.5 text-base flex items-center justify-center gap-2">
-              <span>🍮 送出餵食</span>
+              <span>✅ 記錄這次現實餵食</span>
             </button>
+
+            <!-- This Pet's Pending Food Requests -->
+            <div class="pt-3 border-t border-[#4A3F55]/10">
+              <div class="text-xs font-extrabold text-[#7C6F8A] mb-2">🙋 這隻同學寵物的食物申請</div>
+              <div id="pet-pending-requests" class="space-y-2">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
           </form>
         </div>
       </div>
@@ -1257,38 +1387,37 @@
           {
             id: 'p_honey',
             name: '蜜糖熊熊',
-            look: { palette: 'honey', body: 'egg', ears: 'bear', eyes: 'dot', mouth: 'cat', pattern: 'blush', accessory: 'cap' },
-            favoriteFlavor: 'salty',
-            totalFeedings: 15,
-            fedToday: 1,
-            fedTodayDate: tKey,
-            streak: 3,
-            affection: 50,
-            lastFedAt: new Date(now - 1000 * 60 * 260).toISOString(),
-            lastNote: '御飯糰最好吃了！',
-            lastFeeder: '琪琪',
-          },
-          {
-            id: 'p_cloud',
-            name: '雲朵耳耳',
-            look: { palette: 'sky', body: 'drop', ears: 'floppy', eyes: 'wink', mouth: 'o', pattern: 'brow', accessory: 'flower' },
-            favoriteFlavor: 'sour',
-            totalFeedings: 11,
-            fedToday: 0,
-            fedTodayDate: tKey,
-            streak: 2,
-            affection: 38,
-            lastFedAt: new Date(now - 1000 * 60 * 60 * 18).toISOString(),
-            lastNote: '酸酸的檸檬塔好醒腦',
-            lastFeeder: '樂樂',
-          },
-        ],
-        feedings: [
-          { id: 'f_1', petId: 'p_momo', flavor: 'sweet', foodId: 'strawberry_cake', foodName: '草莓蛋糕', by: '阿包', note: '今天也要甜滋滋！', at: new Date(now - 1000 * 60 * 50).toISOString(), points: 2 },
-          { id: 'f_2', petId: 'p_matcha', flavor: 'bitter', foodId: 'matcha_dango', foodName: '抹茶糰子', by: '小宇', note: '下課一起喝抹茶吧', at: new Date(now - 1000 * 60 * 140).toISOString(), points: 2 },
-          { id: 'f_3', petId: 'p_honey', flavor: 'salty', foodId: 'onigiri', foodName: '御飯糰', by: '琪琪', note: '御飯糰最好吃了！', at: new Date(now - 1000 * 60 * 260).toISOString(), points: 2 },
-          { id: 'f_4', petId: 'p_cloud', flavor: 'sour', foodId: 'lemon_tart', foodName: '檸檬塔', by: '樂樂', note: '酸酸的檸檬塔好醒腦', at: new Date(now - 1000 * 60 * 60 * 18).toISOString(), points: 2 },
-        ],
+    <!-- =====================================================================
+       C. APPLICATION STATE & EMPTY STARTER STATE (NO DEFAULT PETS)
+       ===================================================================== -->
+    const STORAGE_KEY = 'pudding_pet_studio_v2';
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function createEmptyState() {
+      const now = Date.now();
+      const tKey = todayKey();
+      return {
+        version: 2,
+        updatedAt: new Date(now).toISOString(),
+        activeView: 'meadow',
+        selectedPetId: null,
+        leaderboardPeriod: 'all',
+        requestFilter: 'pending',
+        selectedFlavor: 'sweet',
+        selectedFoodId: 'strawberry_cake',
+        requestFlavor: 'sweet',
+        nightOverride: null,
+        reducedMotion: false,
+        soundEnabled: true,
+        pettingToday: { date: tKey, counts: {} },
+        config: { workerUrl: '', repoPath: '' },
+        pets: [],
+        feedings: [],
+        foodRequests: [],
       };
     }
 
@@ -1297,15 +1426,15 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return createSampleState();
+        if (!raw) return createEmptyState();
         const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed.pets) || parsed.pets.length === 0) {
-          return createSampleState();
-        }
+        if (!Array.isArray(parsed.pets)) parsed.pets = [];
+        if (!Array.isArray(parsed.feedings)) parsed.feedings = [];
+        if (!Array.isArray(parsed.foodRequests)) parsed.foodRequests = [];
         return normalizeDailyState(parsed);
       } catch (err) {
-        console.warn('Failed to load state, falling back to sample data:', err);
-        return createSampleState();
+        console.warn('Failed to load state, starting fresh:', err);
+        return createEmptyState();
       }
     }
 
@@ -1328,6 +1457,7 @@
         state.updatedAt = new Date().toISOString();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         updateSyncLabel();
+        updatePendingRequestBadge();
       } catch (err) {
         console.error('Error saving state:', err);
         showToast('儲存空間已滿，建議匯出資料備份');
@@ -1433,12 +1563,34 @@
        ===================================================================== */
     function switchView(viewName) {
       state.activeView = viewName;
-      ['meadow', 'pet', 'create'].forEach(v => {
+      ['meadow', 'requests', 'pet', 'create'].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
         const navBtn = document.getElementById(`nav-${v}`);
         if (navBtn) {
           navBtn.className = `pill-btn px-4 py-2 text-sm ${v === viewName ? 'btn-coral' : 'btn-soft'}`;
         }
+      });
+
+      if (viewName === 'meadow') {
+        renderMeadow();
+        renderLeaderboard();
+      } else if (viewName === 'requests') {
+        renderRequestsOverview();
+      } else if (viewName === 'pet') {
+        renderSinglePetView();
+      } else if (viewName === 'create') {
+        initBuilderIfNeeded();
+        updateBuilderPreview();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updatePendingRequestBadge() {
+      const badge = document.getElementById('nav-pending-badge');
+      if (!badge) return;
+      const pendingCount = (state.foodRequests || []).filter(r => r.status === 'pending').length;
+      badge.textContent = String(pendingCount);
+    }
       });
 
       if (viewName === 'meadow') {
@@ -1527,10 +1679,30 @@
       const ranked = getFilteredPets();
 
       if (ranked.length === 0) {
+        const sleepyLook = {
+          palette: 'honey',
+          body: 'round',
+          ears: 'bunny',
+          eyes: 'sleep',
+          mouth: 'o',
+          pattern: 'blush',
+          accessory: 'bow',
+        };
         row.innerHTML = `
-          <div class="sticker-card px-6 py-5 text-center">
-            <div class="text-sm font-extrabold">草地上還空空的～</div>
-            <p class="text-xs text-[#7C6F8A] mt-1">快點右上角「加入我的布丁」建立第一隻寵物吧！</p>
+          <div class="sticker-card px-6 py-6 text-center max-w-md mx-auto flex flex-col items-center">
+            ${petSVG({ ...sleepyLook, name: '打瞌睡小布丁' }, 'sleep', 112)}
+            <div class="font-rounded font-extrabold text-lg mt-1">草地上還空空的～</div>
+            <p class="text-xs text-[#7C6F8A] mt-1">
+              目前尚未建立任何同學寵物。先把想養的同學變成布丁，再讓他們申請想吃的食物吧！
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2.5 mt-4">
+              <button type="button" onclick="switchView('create')" class="pill-btn btn-coral px-5 py-2 text-sm">
+                ✨ 建立第一位同學寵物
+              </button>
+              <button type="button" onclick="switchView('requests')" class="pill-btn btn-soft px-4 py-2 text-sm">
+                📝 查看想吃什麼
+              </button>
+            </div>
           </div>
         `;
         return;
@@ -1540,6 +1712,7 @@
       row.innerHTML = ranked.slice(0, 6).map(({ pet }, idx) => {
         const size = idx === 0 ? 132 : idx === 1 ? 116 : idx === 2 ? 108 : 96;
         const mood = computePetMood(pet);
+        const pendingCount = (state.foodRequests || []).filter(r => r.petId === pet.id && r.status === 'pending').length;
         const crownHtml = idx === 0
           ? `<div class="text-center text-lg leading-none -mb-1" title="第一名皇冠">👑</div>`
           : idx === 1
@@ -1552,6 +1725,10 @@
           ? escapeHtml(pet.lastNote)
           : `${escapeHtml(pet.name)} 準備好囉！`;
 
+        const reqBadge = pendingCount > 0
+          ? `<span class="mt-1 px-2 py-0.5 rounded-full bg-[#FFEFC9] text-[#4A3F55] text-[10px] font-extrabold">想吃 ${pendingCount} 項</span>`
+          : '';
+
         return `
           <button type="button" onclick="openPetDetail('${pet.id}')" class="group relative flex flex-col items-center bg-transparent border-0 p-1 cursor-pointer transition-transform hover:-translate-y-2">
             <!-- Floating speech bubble -->
@@ -1563,6 +1740,7 @@
             <span class="mt-1 px-2.5 py-0.5 rounded-full bg-white/85 text-[#4A3F55] text-xs font-extrabold shadow-[0_2px_0_rgba(74,63,85,0.06)]">
               ${escapeHtml(pet.name)}
             </span>
+            ${reqBadge}
           </button>
         `;
       }).join('');
@@ -1573,7 +1751,7 @@
       const ranked = getFilteredPets();
 
       if (ranked.length === 0) {
-        grid.innerHTML = `<p class="text-sm text-[#7C6F8A] col-span-full text-center py-6">目前還沒有寵物資料。</p>`;
+        grid.innerHTML = `<p class="text-sm text-[#7C6F8A] col-span-full text-center py-6">目前還沒有同學寵物資料，點選上方「建立第一位同學寵物」即可開始。</p>`;
         return;
       }
 
@@ -1590,6 +1768,7 @@
         const lv = computeLevel(pet);
         const mood = computePetMood(pet);
         const glowClass = index === 0 ? 'ring-2 ring-[#FFE3A8]' : '';
+        const pendingCount = (state.foodRequests || []).filter(r => r.petId === pet.id && r.status === 'pending').length;
 
         return `
           <div class="sticker-card sticker-card-interactive p-4 flex items-center justify-between gap-3 ${glowClass}">
@@ -1601,13 +1780,14 @@
                 ${petSVG({ ...pet.look, name: pet.name }, mood, 64)}
               </button>
               <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
                   <button type="button" onclick="openPetDetail('${pet.id}')" class="font-rounded font-extrabold text-base truncate text-left hover:text-[#FF8A65] bg-transparent border-0 p-0 cursor-pointer">
                     ${escapeHtml(pet.name)}
                   </button>
                   <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#FFF8F0] text-[#7C6F8A]">
                     Lv.${lv}
                   </span>
+                  ${pendingCount > 0 ? `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#FFEFC9] text-[#4A3F55]">申請 ${pendingCount}</span>` : ''}
                 </div>
                 <div class="text-xs font-bold text-[#7C6F8A] truncate mt-0.5">
                   最愛 ${fav.emoji}${fav.label} · 🔥${pet.streak || 0}天
@@ -1620,9 +1800,349 @@
                 ${score} ${periodSuffix}
               </span>
               <button type="button" onclick="openPetDetail('${pet.id}')" class="pill-btn btn-coral px-3 py-1 text-xs">
-                去餵食
+                記錄餵食
               </button>
             </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =====================================================================
+       F2. CLASSMATE FOOD REQUESTS & "WHAT THEY WANT TO EAT" OVERVIEW
+       ===================================================================== */
+    function setRequestFilter(filterMode) {
+      state.requestFilter = filterMode;
+      document.getElementById('req-filter-pending').className = `pill-btn px-4 py-1.5 text-xs sm:text-sm ${filterMode === 'pending' ? 'btn-coral' : 'btn-soft'}`;
+      document.getElementById('req-filter-all').className = `pill-btn px-4 py-1.5 text-xs sm:text-sm ${filterMode === 'all' ? 'btn-coral' : 'btn-soft'}`;
+      renderRequestsOverview();
+    }
+
+    function selectRequestFlavor(flavorId) {
+      state.requestFlavor = flavorId;
+      SoundFX.playPop(540, 0.08);
+      renderRequestFormControls();
+    }
+
+    function fillRequestFood(foodName) {
+      const input = document.getElementById('req-food-name');
+      if (input) input.value = foodName;
+      SoundFX.playPop(620, 0.08);
+    }
+
+    function renderRequestFormControls() {
+      const petSelect = document.getElementById('req-pet-select');
+      if (petSelect) {
+        if (state.pets.length === 0) {
+          petSelect.innerHTML = `<option value="">請先建立一位同學寵物</option>`;
+        } else {
+          const currentVal = petSelect.value;
+          petSelect.innerHTML = state.pets.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+          if (currentVal && state.pets.some(p => p.id === currentVal)) {
+            petSelect.value = currentVal;
+          }
+        }
+      }
+
+      const flavorBox = document.getElementById('req-flavor-selector');
+      if (flavorBox) {
+        flavorBox.innerHTML = Object.values(FLAVORS).map(f => {
+          const active = state.requestFlavor === f.id;
+          return `
+            <button type="button" onclick="selectRequestFlavor('${f.id}')" class="p-2 rounded-2xl flex flex-col items-center gap-0.5 cursor-pointer border-0 ${active ? 'ring-2 ring-[#4A3F55] bg-white' : 'bg-[#FFF8F0]'}">
+              <span class="w-7 h-7 rounded-full flex items-center justify-center text-sm" style="background:${f.swatch}">${f.emoji}</span>
+              <span class="text-[11px] font-extrabold">${f.label}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const suggBox = document.getElementById('req-food-suggestions');
+      if (suggBox) {
+        const presetFoods = FOODS[state.requestFlavor] || FOODS.sweet;
+        suggBox.innerHTML = presetFoods.map(item => `
+          <button type="button" onclick="fillRequestFood('${escapeHtml(item.name)}')" class="px-2.5 py-1 rounded-full bg-[#FFF8F0] hover:bg-[#FFEFC9] text-[11px] font-extrabold text-[#4A3F55] cursor-pointer border-0">
+            + ${escapeHtml(item.name)}
+          </button>
+        `).join('');
+      }
+    }
+
+    function handleCreateFoodRequest(event) {
+      event.preventDefault();
+      if (state.pets.length === 0) {
+        showToast('請先建立一位同學寵物再送出申請！');
+        switchView('create');
+        return;
+      }
+
+      const petId = document.getElementById('req-pet-select').value;
+      const pet = state.pets.find(p => p.id === petId);
+      const foodName = document.getElementById('req-food-name').value.trim();
+      const byName = document.getElementById('req-by-name').value.trim() || (pet ? pet.name : '同學');
+      const note = document.getElementById('req-note').value.trim();
+
+      if (!pet || !foodName) return;
+
+      const reqObj = {
+        id: `req_${Date.now()}`,
+        petId: pet.id,
+        petName: pet.name,
+        flavor: state.requestFlavor || 'sweet',
+        foodName,
+        by: byName,
+        note,
+        status: 'pending',
+        createdAt: new Date().toISOString(),
+        fulfilledAt: null,
+      };
+
+      state.foodRequests.unshift(reqObj);
+      saveState();
+      SoundFX.playPop(680, 0.12, 'triangle');
+      document.getElementById('req-food-name').value = '';
+      document.getElementById('req-note').value = '';
+      showToast(`📝 已送出 ${pet.name} 的「${foodName}」食物申請！`);
+      renderRequestsOverview();
+    }
+
+    function fulfillFoodRequest(requestId) {
+      const reqItem = (state.foodRequests || []).find(r => r.id === requestId);
+      if (!reqItem) return;
+      const pet = state.pets.find(p => p.id === reqItem.petId);
+      if (!pet) {
+        showToast('找不到對應的同學寵物');
+        return;
+      }
+
+      reqItem.status = 'fulfilled';
+      reqItem.fulfilledAt = new Date().toISOString();
+
+      state.selectedPetId = pet.id;
+      state.selectedFlavor = reqItem.flavor || 'sweet';
+      const customInput = document.getElementById('custom-food-name');
+      if (customInput) customInput.value = reqItem.foodName;
+
+      performFeeding({
+        overrideFoodName: reqItem.foodName,
+        overrideFlavor: reqItem.flavor,
+        overrideNote: reqItem.note ? `滿足申請：${reqItem.note}` : `滿足想吃的「${reqItem.foodName}」！`,
+      });
+
+      renderRequestsOverview();
+    }
+
+    function deleteFoodRequest(requestId) {
+      state.foodRequests = (state.foodRequests || []).filter(r => r.id !== requestId);
+      saveState();
+      renderRequestsOverview();
+      showToast('已移除該筆食物申請');
+    }
+
+    function renderRequestsOverview() {
+      renderRequestFormControls();
+
+      const allReqs = state.foodRequests || [];
+      const pendingReqs = allReqs.filter(r => r.status === 'pending');
+      const fulfilledReqs = allReqs.filter(r => r.status === 'fulfilled');
+
+      // 1. Top wanted foods aggregation
+      const foodCounts = {};
+      pendingReqs.forEach(r => {
+        const key = r.foodName.trim();
+        foodCounts[key] = (foodCounts[key] || 0) + 1;
+      });
+      const sortedFoods = Object.entries(foodCounts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      const topFoodsEl = document.getElementById('overview-top-foods');
+      if (sortedFoods.length === 0) {
+        topFoodsEl.innerHTML = `<span class="text-xs font-bold text-[#7C6F8A]">目前沒有待滿足的食物申請</span>`;
+      } else {
+        topFoodsEl.innerHTML = sortedFoods.map(([name, cnt], i) => `
+          <div class="flex items-center justify-between text-xs sm:text-sm">
+            <span class="truncate">${i + 1}. ${escapeHtml(name)}</span>
+            <span class="px-2 py-0.5 rounded-full bg-white text-[#FF8A65] text-xs tabular-nums">${cnt} 人想吃</span>
+          </div>
+        `).join('');
+      }
+
+      // 2. Flavor distribution bars
+      const flavorCounts = { sweet: 0, salty: 0, sour: 0, spicy: 0, bitter: 0 };
+      pendingReqs.forEach(r => {
+        if (flavorCounts[r.flavor] !== undefined) flavorCounts[r.flavor] += 1;
+      });
+      const maxFlavor = Math.max(1, ...Object.values(flavorCounts));
+      const flavorBarsEl = document.getElementById('overview-flavor-bars');
+      flavorBarsEl.innerHTML = Object.values(FLAVORS).map(f => {
+        const cnt = flavorCounts[f.id] || 0;
+        const pct = Math.round((cnt / maxFlavor) * 100);
+        return `
+          <div class="flex items-center gap-2">
+            <span class="w-12 shrink-0">${f.emoji} ${f.label}</span>
+            <div class="flex-1 h-2.5 rounded-full bg-white overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background:${f.swatch}"></div>
+            </div>
+            <span class="w-6 text-right tabular-nums text-[#7C6F8A]">${cnt}</span>
+          </div>
+        `;
+      }).join('');
+
+      // 3. Counts summary
+      document.getElementById('overview-counts').textContent = `${pendingReqs.length} 筆待滿足`;
+      document.getElementById('overview-sub-summary').textContent =
+        `累計已滿足 ${fulfilledReqs.length} 筆 · 共 ${allReqs.length} 筆申請`;
+
+      // 4. Requests list
+      const visibleReqs = state.requestFilter === 'pending' ? pendingReqs : allReqs;
+      document.getElementById('requests-list-count').textContent = `${visibleReqs.length} 筆`;
+      const listEl = document.getElementById('food-requests-list');
+
+      if (visibleReqs.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-6 rounded-2xl bg-[#FFF8F0] text-center">
+            <p class="text-sm font-extrabold text-[#4A3F55]">
+              ${state.requestFilter === 'pending' ? '目前沒有待滿足的食物申請～' : '目前還沒有任何食物申請紀錄'}
+            </p>
+            <p class="text-xs text-[#7C6F8A] mt-1">可在左側填寫食物申請單，讓你知道大家想吃什麼。</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = visibleReqs.map(item => {
+        const fl = FLAVORS[item.flavor] || FLAVORS.sweet;
+        const isPending = item.status === 'pending';
+        return `
+          <div class="p-4 rounded-2xl bg-[#FFF8F0] flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0 space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold" style="background:${fl.swatch}; color:#4A3F55">
+                  ${fl.emoji} ${fl.label}
+                </span>
+                <span class="font-rounded font-extrabold text-base text-[#4A3F55]">
+                  ${escapeHtml(item.foodName)}
+                </span>
+                <span class="text-xs font-extrabold text-[#7C6F8A]">
+                  給「${escapeHtml(item.petName)}」· 申請人：${escapeHtml(item.by)}
+                </span>
+              </div>
+              ${item.note ? `<p class="text-xs text-[#7C6F8A]">「${escapeHtml(item.note)}」· ${formatRelativeTime(item.createdAt)}</p>` : `<p class="text-xs text-[#7C6F8A]">${formatRelativeTime(item.createdAt)}</p>`}
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              ${isPending
+                ? `<button type="button" onclick="fulfillFoodRequest('${item.id}')" class="pill-btn btn-coral px-3.5 py-1.5 text-xs">
+                     ✅ 現實已給，完成並記錄
+                   </button>`
+                : `<span class="px-3 py-1 rounded-full bg-[#D6F5E7] text-[#4A3F55] text-xs font-extrabold">
+                     已滿足
+                   </span>`
+              }
+              <button type="button" onclick="deleteFoodRequest('${item.id}')" class="pill-btn btn-soft px-2.5 py-1.5 text-xs" title="刪除申請">
+                ✕
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =====================================================================
+       G. SINGLE PET INTERACTION, DRAG-AND-DROP & REAL-WORLD FEEDING LOGIC
+       ===================================================================== */
+    function renderSinglePetView() {
+      const workspace = document.getElementById('single-pet-workspace');
+      const pet = state.pets.find(p => p.id === state.selectedPetId) || state.pets[0];
+
+      if (!pet) {
+        document.getElementById('pet-selector-pills').innerHTML = `<span class="text-xs font-bold text-[#7C6F8A]">尚未建立同學寵物</span>`;
+        workspace.innerHTML = `
+          <div class="lg:col-span-12 sticker-card p-8 text-center space-y-3">
+            <h3 class="font-rounded font-extrabold text-xl">還沒有可以餵食的同學寵物喔！</h3>
+            <p class="text-xs sm:text-sm text-[#7C6F8A]">先去建立一位同學寵物，就能在現實中給食物並記錄下來。</p>
+            <button type="button" onclick="switchView('create')" class="pill-btn btn-coral px-6 py-2.5 text-sm">
+              ✨ 前往建立同學寵物
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      state.selectedPetId = pet.id;
+
+      // Render pet selector pills
+      document.getElementById('pet-selector-pills').innerHTML = state.pets.map(p => {
+        const active = p.id === pet.id;
+        return `
+          <button type="button" onclick="openPetDetail('${p.id}')" class="pill-btn px-3.5 py-1.5 text-xs ${active ? 'btn-coral' : 'btn-soft'}">
+            ${escapeHtml(p.name)}
+          </button>
+        `;
+      }).join('');
+
+      const lv = computeLevel(pet);
+      const fullness = computeFullness(pet);
+      const mood = computePetMood(pet);
+      const fav = FLAVORS[pet.favoriteFlavor] || FLAVORS.sweet;
+
+      document.getElementById('detail-pet-name').textContent = pet.name;
+      document.getElementById('detail-pet-level').textContent = `Lv.${lv}`;
+      document.getElementById('detail-pet-streak').textContent = `🔥 連續 ${pet.streak || 0} 天`;
+      document.getElementById('detail-pet-fav').textContent = `最愛口味：${fav.emoji} ${fav.label} · 最近記錄：${pet.lastFeeder ? escapeHtml(pet.lastFeeder) : '尚未有餵食記錄'}`;
+      document.getElementById('detail-pet-total').textContent = `${pet.totalFeedings || 0} 次`;
+
+      document.getElementById('detail-pet-avatar').innerHTML = petSVG({ ...pet.look, name: pet.name }, mood, 210);
+      document.getElementById('arena-speech').textContent = pet.lastNote
+        ? `「${pet.lastNote}」`
+        : '現實給完食物後點我記錄，或戳戳我互動！';
+
+      // Today's 3-meal check dots
+      const meals = ['早餐', '午餐', '晚餐'];
+      const fedCount = Math.min(3, pet.fedToday || 0);
+      document.getElementById('meal-dots-container').innerHTML = meals.map((label, i) => {
+        const done = i < fedCount;
+        return `
+          <span class="inline-flex items-center gap-1 ${done ? 'text-[#4A3F55]' : 'text-[#7C6F8A]/60'}">
+            <span class="w-3 h-3 rounded-full inline-block ${done ? 'bg-[#FF8A65]' : 'bg-[#4A3F55]/15'}"></span>
+            ${label}
+          </span>
+        `;
+      }).join('');
+
+      // Meters
+      document.getElementById('stat-fullness-val').textContent = `${fullness}%`;
+      document.getElementById('stat-fullness-bar').style.width = `${fullness}%`;
+      const aff = Math.min(100, pet.affection || 0);
+      document.getElementById('stat-affection-val').textContent = `${aff}/100`;
+      document.getElementById('stat-affection-bar').style.width = `${aff}%`;
+      document.getElementById('stat-mood-label').textContent = moodLabelText(mood);
+      document.getElementById('stat-last-fed').textContent = `上次：${formatRelativeTime(pet.lastFedAt)}`;
+
+      renderFlavorSelector();
+      renderFoodItems();
+      renderPetPendingRequests(pet.id);
+      renderFeedingHistory(pet.id);
+    }
+
+    function renderPetPendingRequests(petId) {
+      const box = document.getElementById('pet-pending-requests');
+      if (!box) return;
+      const pending = (state.foodRequests || []).filter(r => r.petId === petId && r.status === 'pending');
+      if (pending.length === 0) {
+        box.innerHTML = `<p class="text-xs text-[#7C6F8A]">這隻同學目前沒有待處理的食物申請。</p>`;
+        return;
+      }
+
+      box.innerHTML = pending.map(r => {
+        const fl = FLAVORS[r.flavor] || FLAVORS.sweet;
+        return `
+          <div class="p-2.5 rounded-2xl bg-[#FFF8F0] flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <span class="font-extrabold text-[#4A3F55]">${fl.emoji} ${escapeHtml(r.foodName)}</span>
+              ${r.note ? `<span class="text-[#7C6F8A]"> · ${escapeHtml(r.note)}</span>` : ''}
+            </div>
+            <button type="button" onclick="fulfillFoodRequest('${r.id}')" class="pill-btn btn-coral px-2.5 py-1 text-[11px] shrink-0">
+              套用並記錄
+            </button>
           </div>
         `;
       }).join('');
@@ -1736,6 +2256,12 @@
 
     function selectFood(foodId) {
       state.selectedFoodId = foodId;
+      const list = FOODS[state.selectedFlavor] || FOODS.sweet;
+      const item = list.find(f => f.id === foodId);
+      const customInput = document.getElementById('custom-food-name');
+      if (item && customInput) {
+        customInput.value = item.name;
+      }
       SoundFX.playPop(600, 0.08);
       renderFoodItems();
     }
@@ -1778,19 +2304,23 @@
       performFeeding();
     }
 
-    function performFeeding() {
+    function performFeeding(overrides = {}) {
       const pet = state.pets.find(p => p.id === state.selectedPetId);
       if (!pet) return;
 
-      const flavorKey = state.selectedFlavor || 'sweet';
+      const flavorKey = overrides.overrideFlavor || state.selectedFlavor || 'sweet';
       const flavorMeta = FLAVORS[flavorKey] || FLAVORS.sweet;
       const foodList = FOODS[flavorKey] || FOODS.sweet;
       const foodItem = foodList.find(f => f.id === state.selectedFoodId) || foodList[0];
 
+      const customInput = document.getElementById('custom-food-name');
+      const customFoodName = customInput ? customInput.value.trim() : '';
+      const finalFoodName = overrides.overrideFoodName || customFoodName || foodItem.name;
+
       const feederInput = document.getElementById('feeder-name');
       const noteInput = document.getElementById('feeding-note');
-      const feederName = (feederInput ? feederInput.value.trim() : '') || '班級同學';
-      const noteText = noteInput ? noteInput.value.trim() : '';
+      const feederName = (feederInput ? feederInput.value.trim() : '') || '我';
+      const noteText = overrides.overrideNote || (noteInput ? noteInput.value.trim() : '');
 
       const isFavorite = pet.favoriteFlavor === flavorKey;
       const bitterBonus = flavorKey === 'bitter' ? 2 : 0;
@@ -1807,7 +2337,7 @@
       if (noteText) {
         pet.lastNote = noteText;
       } else {
-        pet.lastNote = `${flavorMeta.emoji} ${foodItem.name} 好好吃！`;
+        pet.lastNote = `現實吃了 ${flavorMeta.emoji} ${finalFoodName}！`;
       }
 
       const record = {
@@ -1815,7 +2345,7 @@
         petId: pet.id,
         flavor: flavorKey,
         foodId: foodItem.id,
-        foodName: foodItem.name,
+        foodName: finalFoodName,
         by: feederName,
         note: pet.lastNote,
         at: pet.lastFedAt,
@@ -1831,7 +2361,8 @@
       playFlavorReaction(pet, flavorKey, isFavorite);
 
       if (noteInput) noteInput.value = '';
-      showToast(`${flavorMeta.emoji} ${feederName} 餵給 ${pet.name}「${foodItem.name}」${isFavorite ? '（最愛 +2分！）' : ''}`);
+      if (customInput) customInput.value = '';
+      showToast(`${flavorMeta.emoji} 已記錄 ${feederName} 給 ${pet.name}「${finalFoodName}」${isFavorite ? '（最愛 +2分！）' : ''}`);
       renderSinglePetView();
     }
 
@@ -2076,12 +2607,13 @@
     }
 
     function restoreSampleClassmates() {
-      state = createSampleState();
+      state = createEmptyState();
       saveState();
       openAdminModal();
       renderMeadow();
       renderLeaderboard();
-      showToast('🌱 已還原班級範例寵物資料');
+      renderRequestsOverview();
+      showToast('🌱 已清空並還原空白班級狀態');
     }
 
     function exportFeedingsCSV() {
@@ -2131,8 +2663,10 @@
     window.addEventListener('DOMContentLoaded', () => {
       applyAtmosphere();
       updateSyncLabel();
+      updatePendingRequestBadge();
       renderMeadow();
       renderLeaderboard();
+      renderRequestsOverview();
     });
   </script>
 </body>
